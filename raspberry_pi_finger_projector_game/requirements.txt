@@ -1,0 +1,5 @@
+# On Raspberry Pi OS, install OpenCV with apt as described in README.md.
+# This is here for a desktop/virtual-environment installation.
+mediapipe
+opencv-python
+numpy

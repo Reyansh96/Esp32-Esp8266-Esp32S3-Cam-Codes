@@ -1,0 +1,277 @@
+%PDF-1.4
+%‚„œ”
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [3 0 R 5 0 R 7 0 R] /Count 3 >>
+endobj
+3 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 9 0 R /F2 10 0 R /F3 11 0 R >> >> /Contents 4 0 R >>
+endobj
+4 0 obj
+<< /Length 6889 >>
+stream
+0.13 0.18 0.25 rg
+BT /F1 8 Tf 45 810 Td (Autonomous Vision-Guided Robot) Tj ET
+0.06 0.28 0.48 rg BT /F2 16 Tf 45 788 Td (Autonomous Vision-Guided Robot) Tj ET
+0 0 0 rg BT /F1 9 Tf 45 770 Td (Raspberry Pi 4 + TB6612FNG + two DC motors + USB camera + NVIDIA NIM Vision-Language Model) Tj ET
+0 0 0 rg BT /F1 9 Tf 45 755 Td (This guide provides a safe starting point for a robot that observes a camera frame, asks a) Tj ET
+0 0 0 rg BT /F1 9 Tf 45 743 Td (vision model for a direction, and performs a brief motor movement before observing again.) Tj ET
+0.06 0.28 0.48 rg BT /F2 12 Tf 45 728 Td (1. Wiring Guide) Tj ET
+0 0 0 rg BT /F1 9 Tf 45 712 Td (Use a separate motor battery supply. Never power DC motors from the Raspberry Pi 5 V pin.) Tj ET
+0 0 0 rg BT /F1 9 Tf 45 700 Td (Connect every ground together: Raspberry Pi GND, TB6612FNG GND, and the negative terminal of) Tj ET
+0 0 0 rg BT /F1 9 Tf 45 688 Td (the motor battery.) Tj ET
+0 0 0 rg BT /F2 9 Tf 45 673 Td (TB6612FNG pin        Connect to) Tj ET
+0 0 0 rg BT /F3 8 Tf 45 661 Td (VCC                  Raspberry Pi physical pin 1 \(3.3 V\)) Tj ET
+0 0 0 rg BT /F3 8 Tf 45 649 Td (GND                  Raspberry Pi physical pin 6 \(GND\)) Tj ET
+0 0 0 rg BT /F3 8 Tf 45 637 Td (VM                   Positive terminal of the motor battery) Tj ET
+0 0 0 rg BT /F3 8 Tf 45 625 Td (STBY                 GPIO24, physical pin 18) Tj ET
+0 0 0 rg BT /F3 8 Tf 45 613 Td (AIN1 / AIN2          GPIO17 / GPIO27, physical pins 11 / 13) Tj ET
+0 0 0 rg BT /F3 8 Tf 45 601 Td (PWMA                 GPIO18, physical pin 12) Tj ET
+0 0 0 rg BT /F3 8 Tf 45 589 Td (BIN1 / BIN2          GPIO22 / GPIO23, physical pins 15 / 16) Tj ET
+0 0 0 rg BT /F3 8 Tf 45 577 Td (PWMB                 GPIO13, physical pin 33) Tj ET
+0 0 0 rg BT /F3 8 Tf 45 565 Td (A01 / A02            Left motor terminals) Tj ET
+0 0 0 rg BT /F3 8 Tf 45 553 Td (B01 / B02            Right motor terminals) Tj ET
+0 0 0 rg BT /F3 8 Tf 45 541 Td (Motor battery -      Common ground with Raspberry Pi and driver) Tj ET
+0 0 0 rg BT /F1 9 Tf 45 529 Td (GPIO names above use BCM numbering. If a motor runs in the wrong direction, swap its two) Tj ET
+0 0 0 rg BT /F1 9 Tf 45 517 Td (motor wires or invert that motor's direction in software. For a physical emergency stop, add) Tj ET
+0 0 0 rg BT /F1 9 Tf 45 505 Td (a switch in the motor battery positive line, or one that pulls STBY low.) Tj ET
+0.06 0.28 0.48 rg BT /F2 12 Tf 45 490 Td (2. Environment Setup) Tj ET
+0 0 0 rg BT /F1 9 Tf 45 474 Td (On Raspberry Pi OS, install OpenCV for the USB camera, gpiozero for GPIO control, and) Tj ET
+0 0 0 rg BT /F1 9 Tf 45 462 Td (requests for HTTPS API calls:) Tj ET
+0.06 0.06 0.06 rg BT /F3 6.9 Tf 45 447 Td (sudo apt update) Tj ET
+0.06 0.06 0.06 rg BT /F3 6.9 Tf 45 438.3 Td (sudo apt install -y python3-opencv python3-gpiozero python3-requests) Tj ET
+0 0 0 rg BT /F1 9 Tf 45 424.6 Td (Test that the USB camera is visible before connecting motors:) Tj ET
+0.06 0.06 0.06 rg BT /F3 6.9 Tf 45 409.6 Td (python3 -c "import cv2; c=cv2.VideoCapture\(0\); print\(c.isOpened\(\)\); c.release\(\)") Tj ET
+0 0 0 rg BT /F1 9 Tf 45 395.90000000000003 Td (- Create an NVIDIA API key in NVIDIA's API catalog, then replace the NVIDIA_API_KEY) Tj ET
+0 0 0 rg BT /F1 9 Tf 57 383.90000000000003 Td (placeholder in the script. Keep this key private and out of source-control commits.) Tj ET
+0 0 0 rg BT /F1 9 Tf 45 371.90000000000003 Td (- The script is configured for NVIDIA's hosted Llama 3.2 Vision endpoint. For a) Tj ET
+0 0 0 rg BT /F1 9 Tf 57 359.90000000000003 Td (self-hosted NIM, change NIM_API_URL to http://<SERVER_IP>:8000/v1/chat/completions) Tj ET
+0 0 0 rg BT /F1 9 Tf 57 347.90000000000003 Td (and set MODEL_NAME to the ID returned by /v1/models.) Tj ET
+0.06 0.28 0.48 rg BT /F2 12 Tf 45 335.90000000000003 Td (3. Complete Python Script) Tj ET
+0 0 0 rg BT /F1 9 Tf 45 319.90000000000003 Td (Save the following as vision_robot.py on the Raspberry Pi. It sends a compressed JPEG camera) Tj ET
+0 0 0 rg BT /F1 9 Tf 45 307.90000000000003 Td (image to the VLM, accepts only one of five exact commands, and stops after every brief) Tj ET
+0 0 0 rg BT /F1 9 Tf 45 295.90000000000003 Td (movement pulse.) Tj ET
+0.06 0.06 0.06 rg BT /F3 6.9 Tf 45 280.90000000000003 Td (#!/usr/bin/env python3) Tj ET
+0.06 0.06 0.06 rg BT /F3 6.9 Tf 45 272.20000000000005 Td ("""Vision-guided differential-drive robot using USB camera, NVIDIA NIM, and TB6612FNG.""") Tj ET
+0.06 0.06 0.06 rg BT /F3 6.9 Tf 45 263.50000000000006 Td (import base64) Tj ET
+0.06 0.06 0.06 rg BT /F3 6.9 Tf 45 254.80000000000007 Td (import re) Tj ET
+0.06 0.06 0.06 rg BT /F3 6.9 Tf 45 246.10000000000008 Td (import time) Tj ET
+0.06 0.06 0.06 rg BT /F3 6.9 Tf 45 237.4000000000001 Td () Tj ET
+0.06 0.06 0.06 rg BT /F3 6.9 Tf 45 228.7000000000001 Td (import cv2) Tj ET
+0.06 0.06 0.06 rg BT /F3 6.9 Tf 45 220.0000000000001 Td (import requests) Tj ET
+0.06 0.06 0.06 rg BT /F3 6.9 Tf 45 211.30000000000013 Td (from gpiozero import DigitalOutputDevice, PWMOutputDevice) Tj ET
+0.06 0.06 0.06 rg BT /F3 6.9 Tf 45 202.60000000000014 Td () Tj ET
+0.06 0.06 0.06 rg BT /F3 6.9 Tf 45 193.90000000000015 Td (# Replace this value before running the robot. Do not commit a real API key.) Tj ET
+0.06 0.06 0.06 rg BT /F3 6.9 Tf 45 185.20000000000016 Td (NVIDIA_API_KEY = "PASTE_YOUR_NVIDIA_API_KEY_HERE") Tj ET
+0.06 0.06 0.06 rg BT /F3 6.9 Tf 45 176.50000000000017 Td () Tj ET
+0.06 0.06 0.06 rg BT /F3 6.9 Tf 45 167.80000000000018 Td (# Hosted NVIDIA endpoint. For self-hosted NIM use: http://<SERVER_IP>:8000/v1/chat/completions) Tj ET
+0.06 0.06 0.06 rg BT /F3 6.9 Tf 45 159.1000000000002 Td (NIM_API_URL = \("https://ai.api.nvidia.com/v1/gr/meta/llama-3.2-11b-vision-instruct/") Tj ET
+0.06 0.06 0.06 rg BT /F3 6.9 Tf 45 150.4000000000002 Td (               "meta/llama-3.2-11b-vision-instruct"\)) Tj ET
+0.06 0.06 0.06 rg BT /F3 6.9 Tf 45 141.70000000000022 Td (MODEL_NAME = "meta/llama-3.2-11b-vision-instruct") Tj ET
+0.06 0.06 0.06 rg BT /F3 6.9 Tf 45 133.00000000000023 Td () Tj ET
+0.06 0.06 0.06 rg BT /F3 6.9 Tf 45 124.30000000000022 Td (# BCM GPIO numbers. Physical-pin mapping is documented in the wiring guide.) Tj ET
+0.06 0.06 0.06 rg BT /F3 6.9 Tf 45 115.60000000000022 Td (LEFT_IN1, LEFT_IN2, LEFT_PWM = 17, 27, 18) Tj ET
+0.06 0.06 0.06 rg BT /F3 6.9 Tf 45 106.90000000000022 Td (RIGHT_IN1, RIGHT_IN2, RIGHT_PWM = 22, 23, 13) Tj ET
+0.06 0.06 0.06 rg BT /F3 6.9 Tf 45 98.20000000000022 Td (STANDBY_PIN = 24) Tj ET
+0.06 0.06 0.06 rg BT /F3 6.9 Tf 45 89.50000000000021 Td (CAMERA_INDEX = 0) Tj ET
+0.06 0.06 0.06 rg BT /F3 6.9 Tf 45 80.80000000000021 Td (MOTOR_SPEED = 0.45) Tj ET
+0.06 0.06 0.06 rg BT /F3 6.9 Tf 45 72.10000000000021 Td (DRIVE_PULSE_SECONDS = 0.30) Tj ET
+0.06 0.06 0.06 rg BT /F3 6.9 Tf 45 63.400000000000205 Td (LOOP_DELAY_SECONDS = 0.15) Tj ET
+0.35 0.35 0.35 rg BT /F1 8 Tf 45 28 Td (Raspberry Pi 4 + TB6612FNG + USB Camera) Tj 470 28 Td (Page 1) Tj ET
+endstream
+endobj
+5 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 9 0 R /F2 10 0 R /F3 11 0 R >> >> /Contents 6 0 R >>
+endobj
+6 0 obj
+<< /Length 9304 >>
+stream
+0.13 0.18 0.25 rg
+BT /F1 8 Tf 45 810 Td (Autonomous Vision-Guided Robot) Tj ET
+0.06 0.06 0.06 rg BT /F3 6.9 Tf 45 788 Td (MAX_IMAGE_BYTES = 180_000) Tj ET
+0.06 0.06 0.06 rg BT /F3 6.9 Tf 45 779.3 Td () Tj ET
+0.06 0.06 0.06 rg BT /F3 6.9 Tf 45 770.5999999999999 Td () Tj ET
+0.06 0.06 0.06 rg BT /F3 6.9 Tf 45 761.8999999999999 Td (class MotorController:) Tj ET
+0.06 0.06 0.06 rg BT /F3 6.9 Tf 45 753.1999999999998 Td (    """TB6612FNG driver for a differential-drive robot.""") Tj ET
+0.06 0.06 0.06 rg BT /F3 6.9 Tf 45 744.4999999999998 Td (    def __init__\(self\):) Tj ET
+0.06 0.06 0.06 rg BT /F3 6.9 Tf 45 735.7999999999997 Td (        self.left_in1 = DigitalOutputDevice\(LEFT_IN1, initial_value=False\)) Tj ET
+0.06 0.06 0.06 rg BT /F3 6.9 Tf 45 727.0999999999997 Td (        self.left_in2 = DigitalOutputDevice\(LEFT_IN2, initial_value=False\)) Tj ET
+0.06 0.06 0.06 rg BT /F3 6.9 Tf 45 718.3999999999996 Td (        self.left_pwm = PWMOutputDevice\(LEFT_PWM, frequency=1000, initial_value=0\)) Tj ET
+0.06 0.06 0.06 rg BT /F3 6.9 Tf 45 709.6999999999996 Td (        self.right_in1 = DigitalOutputDevice\(RIGHT_IN1, initial_value=False\)) Tj ET
+0.06 0.06 0.06 rg BT /F3 6.9 Tf 45 700.9999999999995 Td (        self.right_in2 = DigitalOutputDevice\(RIGHT_IN2, initial_value=False\)) Tj ET
+0.06 0.06 0.06 rg BT /F3 6.9 Tf 45 692.2999999999995 Td (        self.right_pwm = PWMOutputDevice\(RIGHT_PWM, frequency=1000, initial_value=0\)) Tj ET
+0.06 0.06 0.06 rg BT /F3 6.9 Tf 45 683.5999999999995 Td (        self.standby = DigitalOutputDevice\(STANDBY_PIN, initial_value=True\)) Tj ET
+0.06 0.06 0.06 rg BT /F3 6.9 Tf 45 674.8999999999994 Td (        self.stop\(\)) Tj ET
+0.06 0.06 0.06 rg BT /F3 6.9 Tf 45 666.1999999999994 Td () Tj ET
+0.06 0.06 0.06 rg BT /F3 6.9 Tf 45 657.4999999999993 Td (    @staticmethod) Tj ET
+0.06 0.06 0.06 rg BT /F3 6.9 Tf 45 648.7999999999993 Td (    def set_motor\(in1, in2, pwm, direction, speed\):) Tj ET
+0.06 0.06 0.06 rg BT /F3 6.9 Tf 45 640.0999999999992 Td (        if direction > 0:) Tj ET
+0.06 0.06 0.06 rg BT /F3 6.9 Tf 45 631.3999999999992 Td (            in1.on\(\); in2.off\(\); pwm.value = speed) Tj ET
+0.06 0.06 0.06 rg BT /F3 6.9 Tf 45 622.6999999999991 Td (        elif direction < 0:) Tj ET
+0.06 0.06 0.06 rg BT /F3 6.9 Tf 45 613.9999999999991 Td (            in1.off\(\); in2.on\(\); pwm.value = speed) Tj ET
+0.06 0.06 0.06 rg BT /F3 6.9 Tf 45 605.299999999999 Td (        else:) Tj ET
+0.06 0.06 0.06 rg BT /F3 6.9 Tf 45 596.599999999999 Td (            pwm.value = 0; in1.off\(\); in2.off\(\)) Tj ET
+0.06 0.06 0.06 rg BT /F3 6.9 Tf 45 587.899999999999 Td () Tj ET
+0.06 0.06 0.06 rg BT /F3 6.9 Tf 45 579.1999999999989 Td (    def drive\(self, command, speed=MOTOR_SPEED\):) Tj ET
+0.06 0.06 0.06 rg BT /F3 6.9 Tf 45 570.4999999999989 Td (        self.standby.on\(\)) Tj ET
+0.06 0.06 0.06 rg BT /F3 6.9 Tf 45 561.7999999999988 Td (        moves = {) Tj ET
+0.06 0.06 0.06 rg BT /F3 6.9 Tf 45 553.0999999999988 Td (            "FORWARD": \(1, 1\), "REVERSE": \(-1, -1\),) Tj ET
+0.06 0.06 0.06 rg BT /F3 6.9 Tf 45 544.3999999999987 Td (            "LEFT": \(-1, 1\), "RIGHT": \(1, -1\),) Tj ET
+0.06 0.06 0.06 rg BT /F3 6.9 Tf 45 535.6999999999987 Td (        }) Tj ET
+0.06 0.06 0.06 rg BT /F3 6.9 Tf 45 526.9999999999986 Td (        left, right = moves.get\(command, \(0, 0\)\)) Tj ET
+0.06 0.06 0.06 rg BT /F3 6.9 Tf 45 518.2999999999986 Td (        self.set_motor\(self.left_in1, self.left_in2, self.left_pwm, left, speed\)) Tj ET
+0.06 0.06 0.06 rg BT /F3 6.9 Tf 45 509.5999999999986 Td (        self.set_motor\(self.right_in1, self.right_in2, self.right_pwm, right, speed\)) Tj ET
+0.06 0.06 0.06 rg BT /F3 6.9 Tf 45 500.8999999999986 Td () Tj ET
+0.06 0.06 0.06 rg BT /F3 6.9 Tf 45 492.1999999999986 Td (    def stop\(self\):) Tj ET
+0.06 0.06 0.06 rg BT /F3 6.9 Tf 45 483.49999999999864 Td (        self.set_motor\(self.left_in1, self.left_in2, self.left_pwm, 0, 0\)) Tj ET
+0.06 0.06 0.06 rg BT /F3 6.9 Tf 45 474.79999999999865 Td (        self.set_motor\(self.right_in1, self.right_in2, self.right_pwm, 0, 0\)) Tj ET
+0.06 0.06 0.06 rg BT /F3 6.9 Tf 45 466.09999999999866 Td (        self.standby.off\(\)) Tj ET
+0.06 0.06 0.06 rg BT /F3 6.9 Tf 45 457.39999999999867 Td () Tj ET
+0.06 0.06 0.06 rg BT /F3 6.9 Tf 45 448.6999999999987 Td (    def close\(self\):) Tj ET
+0.06 0.06 0.06 rg BT /F3 6.9 Tf 45 439.9999999999987 Td (        self.stop\(\)) Tj ET
+0.06 0.06 0.06 rg BT /F3 6.9 Tf 45 431.2999999999987 Td (        for pin in \(self.left_in1, self.left_in2, self.left_pwm,) Tj ET
+0.06 0.06 0.06 rg BT /F3 6.9 Tf 45 422.5999999999987 Td (                    self.right_in1, self.right_in2, self.right_pwm, self.standby\):) Tj ET
+0.06 0.06 0.06 rg BT /F3 6.9 Tf 45 413.8999999999987 Td (            pin.close\(\)) Tj ET
+0.06 0.06 0.06 rg BT /F3 6.9 Tf 45 405.19999999999874 Td () Tj ET
+0.06 0.06 0.06 rg BT /F3 6.9 Tf 45 396.49999999999875 Td () Tj ET
+0.06 0.06 0.06 rg BT /F3 6.9 Tf 45 387.79999999999876 Td (def frame_to_data_url\(frame\):) Tj ET
+0.06 0.06 0.06 rg BT /F3 6.9 Tf 45 379.0999999999988 Td (    """Resize/compress a frame to a compact base64 JPEG data URL.""") Tj ET
+0.06 0.06 0.06 rg BT /F3 6.9 Tf 45 370.3999999999988 Td (    frame = cv2.resize\(frame, \(512, 384\)\)) Tj ET
+0.06 0.06 0.06 rg BT /F3 6.9 Tf 45 361.6999999999988 Td (    for quality in \(75, 65, 55, 45\):) Tj ET
+0.06 0.06 0.06 rg BT /F3 6.9 Tf 45 352.9999999999988 Td (        ok, jpeg = cv2.imencode\(".jpg", frame, [cv2.IMWRITE_JPEG_QUALITY, quality]\)) Tj ET
+0.06 0.06 0.06 rg BT /F3 6.9 Tf 45 344.2999999999988 Td (        if not ok:) Tj ET
+0.06 0.06 0.06 rg BT /F3 6.9 Tf 45 335.59999999999883 Td (            raise RuntimeError\("Could not JPEG-encode camera frame."\)) Tj ET
+0.06 0.06 0.06 rg BT /F3 6.9 Tf 45 326.89999999999884 Td (        if len\(jpeg\) <= MAX_IMAGE_BYTES:) Tj ET
+0.06 0.06 0.06 rg BT /F3 6.9 Tf 45 318.19999999999885 Td (            break) Tj ET
+0.06 0.06 0.06 rg BT /F3 6.9 Tf 45 309.49999999999886 Td (    encoded = base64.b64encode\(jpeg.tobytes\(\)\).decode\("ascii"\)) Tj ET
+0.06 0.06 0.06 rg BT /F3 6.9 Tf 45 300.7999999999989 Td (    return f"data:image/jpeg;base64,{encoded}") Tj ET
+0.06 0.06 0.06 rg BT /F3 6.9 Tf 45 292.0999999999989 Td () Tj ET
+0.06 0.06 0.06 rg BT /F3 6.9 Tf 45 283.3999999999989 Td () Tj ET
+0.06 0.06 0.06 rg BT /F3 6.9 Tf 45 274.6999999999989 Td (def ask_nim_for_command\(frame\):) Tj ET
+0.06 0.06 0.06 rg BT /F3 6.9 Tf 45 265.9999999999989 Td (    image = frame_to_data_url\(frame\)) Tj ET
+0.06 0.06 0.06 rg BT /F3 6.9 Tf 45 257.29999999999893 Td (    prompt = \() Tj ET
+0.06 0.06 0.06 rg BT /F3 6.9 Tf 45 248.59999999999894 Td (        "You control a small indoor differential-drive robot. Inspect this front camera image ") Tj ET
+0.06 0.06 0.06 rg BT /F3 6.9 Tf 45 239.89999999999895 Td (        "for immediate obstacles, drop-offs, people, pets, walls, furniture, and clear space. ") Tj ET
+0.06 0.06 0.06 rg BT /F3 6.9 Tf 45 231.19999999999897 Td (        "Choose the safest action for only the next 0.3 seconds. Reply with exactly one word: ") Tj ET
+0.06 0.06 0.06 rg BT /F3 6.9 Tf 45 222.49999999999898 Td (        "FORWARD, REVERSE, LEFT, RIGHT, or STOP. If uncertain, reply STOP.") Tj ET
+0.06 0.06 0.06 rg BT /F3 6.9 Tf 45 213.799999999999 Td (    \)) Tj ET
+0.06 0.06 0.06 rg BT /F3 6.9 Tf 45 205.099999999999 Td (    payload = {) Tj ET
+0.06 0.06 0.06 rg BT /F3 6.9 Tf 45 196.399999999999 Td (        "model": MODEL_NAME,) Tj ET
+0.06 0.06 0.06 rg BT /F3 6.9 Tf 45 187.69999999999902 Td (        "messages": [{"role": "user", "content": [) Tj ET
+0.06 0.06 0.06 rg BT /F3 6.9 Tf 45 178.99999999999903 Td (            {"type": "text", "text": prompt},) Tj ET
+0.06 0.06 0.06 rg BT /F3 6.9 Tf 45 170.29999999999905 Td (            {"type": "image_url", "image_url": {"url": image}},) Tj ET
+0.06 0.06 0.06 rg BT /F3 6.9 Tf 45 161.59999999999906 Td (        ]}],) Tj ET
+0.06 0.06 0.06 rg BT /F3 6.9 Tf 45 152.89999999999907 Td (        "max_tokens": 8, "temperature": 0.0, "stream": False,) Tj ET
+0.06 0.06 0.06 rg BT /F3 6.9 Tf 45 144.19999999999908 Td (    }) Tj ET
+0.06 0.06 0.06 rg BT /F3 6.9 Tf 45 135.4999999999991 Td (    response = requests.post\() Tj ET
+0.06 0.06 0.06 rg BT /F3 6.9 Tf 45 126.79999999999909 Td (        NIM_API_URL,) Tj ET
+0.06 0.06 0.06 rg BT /F3 6.9 Tf 45 118.09999999999908 Td (        headers={"Authorization": f"Bearer {NVIDIA_API_KEY}", "Accept": "application/json",) Tj ET
+0.06 0.06 0.06 rg BT /F3 6.9 Tf 45 109.39999999999908 Td (                 "Content-Type": "application/json"},) Tj ET
+0.06 0.06 0.06 rg BT /F3 6.9 Tf 45 100.69999999999908 Td (        json=payload, timeout=\(3, 12\),) Tj ET
+0.06 0.06 0.06 rg BT /F3 6.9 Tf 45 91.99999999999908 Td (    \)) Tj ET
+0.06 0.06 0.06 rg BT /F3 6.9 Tf 45 83.29999999999907 Td (    response.raise_for_status\(\)) Tj ET
+0.06 0.06 0.06 rg BT /F3 6.9 Tf 45 74.59999999999907 Td (    text = response.json\(\)["choices"][0]["message"]["content"].strip\(\).upper\(\)) Tj ET
+0.06 0.06 0.06 rg BT /F3 6.9 Tf 45 65.89999999999907 Td (    matches = re.findall\(r"\\b\(FORWARD|REVERSE|LEFT|RIGHT|STOP\)\\b", text\)) Tj ET
+0.06 0.06 0.06 rg BT /F3 6.9 Tf 45 57.199999999999065 Td (    return matches[0] if len\(matches\) == 1 else "STOP") Tj ET
+0.35 0.35 0.35 rg BT /F1 8 Tf 45 28 Td (Raspberry Pi 4 + TB6612FNG + USB Camera) Tj 470 28 Td (Page 2) Tj ET
+endstream
+endobj
+7 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 9 0 R /F2 10 0 R /F3 11 0 R >> >> /Contents 8 0 R >>
+endobj
+8 0 obj
+<< /Length 6256 >>
+stream
+0.13 0.18 0.25 rg
+BT /F1 8 Tf 45 810 Td (Autonomous Vision-Guided Robot) Tj ET
+0.06 0.06 0.06 rg BT /F3 6.9 Tf 45 788 Td () Tj ET
+0.06 0.06 0.06 rg BT /F3 6.9 Tf 45 779.3 Td () Tj ET
+0.06 0.06 0.06 rg BT /F3 6.9 Tf 45 770.5999999999999 Td (def main\(\):) Tj ET
+0.06 0.06 0.06 rg BT /F3 6.9 Tf 45 761.8999999999999 Td (    if NVIDIA_API_KEY == "PASTE_YOUR_NVIDIA_API_KEY_HERE":) Tj ET
+0.06 0.06 0.06 rg BT /F3 6.9 Tf 45 753.1999999999998 Td (        raise RuntimeError\("Set NVIDIA_API_KEY before running the script."\)) Tj ET
+0.06 0.06 0.06 rg BT /F3 6.9 Tf 45 744.4999999999998 Td (    robot = MotorController\(\)) Tj ET
+0.06 0.06 0.06 rg BT /F3 6.9 Tf 45 735.7999999999997 Td (    camera = cv2.VideoCapture\(CAMERA_INDEX\)) Tj ET
+0.06 0.06 0.06 rg BT /F3 6.9 Tf 45 727.0999999999997 Td (    camera.set\(cv2.CAP_PROP_FRAME_WIDTH, 640\)) Tj ET
+0.06 0.06 0.06 rg BT /F3 6.9 Tf 45 718.3999999999996 Td (    camera.set\(cv2.CAP_PROP_FRAME_HEIGHT, 480\)) Tj ET
+0.06 0.06 0.06 rg BT /F3 6.9 Tf 45 709.6999999999996 Td (    camera.set\(cv2.CAP_PROP_BUFFERSIZE, 1\)) Tj ET
+0.06 0.06 0.06 rg BT /F3 6.9 Tf 45 700.9999999999995 Td (    if not camera.isOpened\(\):) Tj ET
+0.06 0.06 0.06 rg BT /F3 6.9 Tf 45 692.2999999999995 Td (        robot.close\(\)) Tj ET
+0.06 0.06 0.06 rg BT /F3 6.9 Tf 45 683.5999999999995 Td (        raise RuntimeError\("USB camera not found; check CAMERA_INDEX and its connection."\)) Tj ET
+0.06 0.06 0.06 rg BT /F3 6.9 Tf 45 674.8999999999994 Td (    print\("Robot started. Press Ctrl+C to stop safely."\)) Tj ET
+0.06 0.06 0.06 rg BT /F3 6.9 Tf 45 666.1999999999994 Td (    try:) Tj ET
+0.06 0.06 0.06 rg BT /F3 6.9 Tf 45 657.4999999999993 Td (        while True:) Tj ET
+0.06 0.06 0.06 rg BT /F3 6.9 Tf 45 648.7999999999993 Td (            robot.stop\(\)  # Never drive while remote AI inference is pending.) Tj ET
+0.06 0.06 0.06 rg BT /F3 6.9 Tf 45 640.0999999999992 Td (            ok, frame = camera.read\(\)) Tj ET
+0.06 0.06 0.06 rg BT /F3 6.9 Tf 45 631.3999999999992 Td (            if not ok:) Tj ET
+0.06 0.06 0.06 rg BT /F3 6.9 Tf 45 622.6999999999991 Td (                print\("Camera read failed; stopping."\)) Tj ET
+0.06 0.06 0.06 rg BT /F3 6.9 Tf 45 613.9999999999991 Td (                time.sleep\(1\)) Tj ET
+0.06 0.06 0.06 rg BT /F3 6.9 Tf 45 605.299999999999 Td (                continue) Tj ET
+0.06 0.06 0.06 rg BT /F3 6.9 Tf 45 596.599999999999 Td (            try:) Tj ET
+0.06 0.06 0.06 rg BT /F3 6.9 Tf 45 587.899999999999 Td (                command = ask_nim_for_command\(frame\)) Tj ET
+0.06 0.06 0.06 rg BT /F3 6.9 Tf 45 579.1999999999989 Td (            except \(requests.RequestException, KeyError, ValueError\) as error:) Tj ET
+0.06 0.06 0.06 rg BT /F3 6.9 Tf 45 570.4999999999989 Td (                print\(f"NIM/API error: {error}; using STOP"\)) Tj ET
+0.06 0.06 0.06 rg BT /F3 6.9 Tf 45 561.7999999999988 Td (                command = "STOP") Tj ET
+0.06 0.06 0.06 rg BT /F3 6.9 Tf 45 553.0999999999988 Td (            print\(f"AI command: {command}"\)) Tj ET
+0.06 0.06 0.06 rg BT /F3 6.9 Tf 45 544.3999999999987 Td (            if command != "STOP":) Tj ET
+0.06 0.06 0.06 rg BT /F3 6.9 Tf 45 535.6999999999987 Td (                robot.drive\(command\)) Tj ET
+0.06 0.06 0.06 rg BT /F3 6.9 Tf 45 526.9999999999986 Td (                time.sleep\(DRIVE_PULSE_SECONDS\)) Tj ET
+0.06 0.06 0.06 rg BT /F3 6.9 Tf 45 518.2999999999986 Td (            robot.stop\(\)) Tj ET
+0.06 0.06 0.06 rg BT /F3 6.9 Tf 45 509.5999999999986 Td (            time.sleep\(LOOP_DELAY_SECONDS\)) Tj ET
+0.06 0.06 0.06 rg BT /F3 6.9 Tf 45 500.8999999999986 Td (    except KeyboardInterrupt:) Tj ET
+0.06 0.06 0.06 rg BT /F3 6.9 Tf 45 492.1999999999986 Td (        print\("Emergency stop requested."\)) Tj ET
+0.06 0.06 0.06 rg BT /F3 6.9 Tf 45 483.49999999999864 Td (    finally:) Tj ET
+0.06 0.06 0.06 rg BT /F3 6.9 Tf 45 474.79999999999865 Td (        robot.stop\(\)) Tj ET
+0.06 0.06 0.06 rg BT /F3 6.9 Tf 45 466.09999999999866 Td (        camera.release\(\)) Tj ET
+0.06 0.06 0.06 rg BT /F3 6.9 Tf 45 457.39999999999867 Td (        robot.close\(\)) Tj ET
+0.06 0.06 0.06 rg BT /F3 6.9 Tf 45 448.6999999999987 Td (        print\("Motors disabled and GPIO released."\)) Tj ET
+0.06 0.06 0.06 rg BT /F3 6.9 Tf 45 439.9999999999987 Td () Tj ET
+0.06 0.06 0.06 rg BT /F3 6.9 Tf 45 431.2999999999987 Td () Tj ET
+0.06 0.06 0.06 rg BT /F3 6.9 Tf 45 422.5999999999987 Td (if __name__ == "__main__":) Tj ET
+0.06 0.06 0.06 rg BT /F3 6.9 Tf 45 413.8999999999987 Td (    main\(\)) Tj ET
+0 0 0 rg BT /F1 9 Tf 45 400.19999999999874 Td (Run the robot with: python3 vision_robot.py) Tj ET
+0.06 0.28 0.48 rg BT /F2 12 Tf 45 385.19999999999874 Td (4. Safety and Failsafes) Tj ET
+0 0 0 rg BT /F1 9 Tf 45 369.19999999999874 Td (- Do not let motors run while the model is thinking. This script calls robot.stop\(\)) Tj ET
+0 0 0 rg BT /F1 9 Tf 57 357.19999999999874 Td (before every remote request and only moves for DRIVE_PULSE_SECONDS after a valid) Tj ET
+0 0 0 rg BT /F1 9 Tf 57 345.19999999999874 Td (reply.) Tj ET
+0 0 0 rg BT /F1 9 Tf 45 333.19999999999874 Td (- Network errors, malformed API replies, camera failures, and Ctrl+C resolve to STOP.) Tj ET
+0 0 0 rg BT /F1 9 Tf 57 321.19999999999874 Td (The API request also has separate 3-second connect and 12-second read timeouts.) Tj ET
+0 0 0 rg BT /F1 9 Tf 45 309.19999999999874 Td (- Start with MOTOR_SPEED at 0.45 or lower. Test with wheels raised before letting the) Tj ET
+0 0 0 rg BT /F1 9 Tf 57 297.19999999999874 Td (robot drive on the floor.) Tj ET
+0 0 0 rg BT /F1 9 Tf 45 285.19999999999874 Td (- A VLM is not a collision-protection system. Add ultrasonic/ToF sensors, bump) Tj ET
+0 0 0 rg BT /F1 9 Tf 57 273.19999999999874 Td (switches, and a hard emergency-stop switch before any unattended operation. Never) Tj ET
+0 0 0 rg BT /F1 9 Tf 57 261.19999999999874 Td (test near stairs, people, pets, or traffic.) Tj ET
+0 0 0 rg BT /F1 9 Tf 45 249.19999999999874 Td (Reference: NVIDIA documents vision requests with image_url content and its OpenAI-compatible) Tj ET
+0 0 0 rg BT /F1 9 Tf 45 237.19999999999874 Td (NIM chat-completions interface at docs.api.nvidia.com and docs.nvidia.com/nim.) Tj ET
+0.35 0.35 0.35 rg BT /F1 8 Tf 45 28 Td (Raspberry Pi 4 + TB6612FNG + USB Camera) Tj 470 28 Td (Page 3) Tj ET
+endstream
+endobj
+9 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>
+endobj
+10 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >>
+endobj
+11 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Courier >>
+endobj
+xref
+0 12
+0000000000 65535 f 
+0000000015 00000 n 
+0000000064 00000 n 
+0000000133 00000 n 
+0000000281 00000 n 
+0000007222 00000 n 
+0000007370 00000 n 
+0000016726 00000 n 
+0000016874 00000 n 
+0000023182 00000 n 
+0000023252 00000 n 
+0000023328 00000 n 
+trailer
+<< /Size 12 /Root 1 0 R >>
+startxref
+23397
+%%EOF
