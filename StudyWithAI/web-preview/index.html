@@ -1,0 +1,1118 @@
+<title>Study with AI</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=Public+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap">
+
+<style>
+:root{
+  --ground:#EFF1F6; --surface:#FFFFFF; --surface-2:#F5F6FA; --line:#E1E4EC;
+  --ink:#151A2D; --ink-soft:#4A5169; --ink-faint:#828AA0;
+  --brand:#3B4CE0; --brand-soft:#E6E9FD; --brand-ink:#1B238C;
+  --teal:#0E9E86; --teal-soft:#D3F0EA;
+  --amber:#E8873B;
+  --good:#1F9D57; --good-soft:#DCF2E5;
+  --warn:#E0900C; --warn-soft:#FBEBCF;
+  --bad:#D64550; --bad-soft:#FBE2E4;
+  --shadow:0 1px 2px rgba(21,26,45,.04),0 6px 20px rgba(21,26,45,.06);
+  --shadow-lg:0 8px 40px rgba(21,26,45,.16);
+  --radius:18px; --radius-sm:12px;
+  --display:"Fraunces",Georgia,serif;
+  --body:"Public Sans",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,monospace;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --ground:#0C0F1C; --surface:#161A2B; --surface-2:#1E2338; --line:#2A3048;
+    --ink:#E8EAF3; --ink-soft:#AEB4C9; --ink-faint:#7E86A0;
+    --brand:#8EA0FF; --brand-soft:#232A55; --brand-ink:#C7D0FF;
+    --teal:#3FD9BF; --teal-soft:#16352F;
+    --amber:#F0A65A;
+    --good:#48C783; --good-soft:#153524;
+    --warn:#F0B84A; --warn-soft:#3A2E12;
+    --bad:#F0727C; --bad-soft:#3A1E22;
+    --shadow:0 1px 2px rgba(0,0,0,.3),0 6px 20px rgba(0,0,0,.35);
+    --shadow-lg:0 10px 44px rgba(0,0,0,.55);
+  }
+}
+:root[data-theme="dark"]{
+  --ground:#0C0F1C; --surface:#161A2B; --surface-2:#1E2338; --line:#2A3048;
+  --ink:#E8EAF3; --ink-soft:#AEB4C9; --ink-faint:#7E86A0;
+  --brand:#8EA0FF; --brand-soft:#232A55; --brand-ink:#C7D0FF;
+  --teal:#3FD9BF; --teal-soft:#16352F;
+  --amber:#F0A65A;
+  --good:#48C783; --good-soft:#153524;
+  --warn:#F0B84A; --warn-soft:#3A2E12;
+  --bad:#F0727C; --bad-soft:#3A1E22;
+  --shadow:0 1px 2px rgba(0,0,0,.3),0 6px 20px rgba(0,0,0,.35);
+  --shadow-lg:0 10px 44px rgba(0,0,0,.55);
+}
+
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  background:var(--ground); color:var(--ink);
+  font-family:var(--body); font-size:16px; line-height:1.55;
+  -webkit-font-smoothing:antialiased; text-rendering:optimizeLegibility;
+  overflow-x:hidden;
+}
+h1,h2,h3,h4{font-family:var(--display); font-weight:600; margin:0; line-height:1.15; text-wrap:balance}
+p{margin:0}
+button{font-family:inherit; cursor:pointer; border:none; background:none; color:inherit}
+:focus-visible{outline:2.5px solid var(--brand); outline-offset:2px; border-radius:6px}
+.mono{font-family:var(--mono); font-variant-numeric:tabular-nums}
+
+/* ---------- app shell ---------- */
+#app{max-width:520px; margin:0 auto; min-height:100vh; min-height:100dvh;
+  background:var(--ground); position:relative; padding-bottom:env(safe-area-inset-bottom)}
+.screen{animation:rise .32s cubic-bezier(.2,.7,.2,1)}
+@keyframes rise{from{opacity:0; transform:translateY(8px)} to{opacity:1; transform:none}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important; transition:none!important}}
+
+.appbar{position:sticky; top:0; z-index:30; background:color-mix(in srgb,var(--ground) 86%,transparent);
+  backdrop-filter:blur(14px); border-bottom:1px solid var(--line);
+  padding:calc(env(safe-area-inset-top) + 12px) 18px 12px; display:flex; align-items:center; gap:12px}
+.wordmark{display:flex; align-items:center; gap:10px; font-family:var(--display); font-weight:600; font-size:20px; letter-spacing:-.01em}
+.mark{width:34px; height:34px; flex:0 0 auto; border-radius:10px; display:grid; place-items:center;
+  background:linear-gradient(145deg,var(--brand),color-mix(in srgb,var(--brand) 60%,var(--amber)));
+  box-shadow:var(--shadow)}
+.mark svg{width:20px; height:20px}
+.appbar .spacer{flex:1}
+.iconbtn{width:40px; height:40px; border-radius:12px; display:grid; place-items:center; color:var(--ink-soft);
+  background:var(--surface); border:1px solid var(--line); transition:.15s}
+.iconbtn:hover{color:var(--ink); border-color:var(--brand)}
+.iconbtn svg{width:20px; height:20px}
+
+.wrap{padding:18px 18px 40px}
+.eyebrow{font-family:var(--mono); font-size:11.5px; letter-spacing:.14em; text-transform:uppercase; color:var(--ink-faint); font-weight:500}
+
+/* ---------- cards / bits ---------- */
+.card{background:var(--surface); border:1px solid var(--line); border-radius:var(--radius); box-shadow:var(--shadow)}
+.pad{padding:18px}
+.chip{display:inline-flex; align-items:center; gap:5px; font-family:var(--mono); font-size:11.5px; font-weight:500;
+  padding:4px 9px; border-radius:999px; background:var(--surface-2); color:var(--ink-soft); border:1px solid var(--line);
+  white-space:nowrap}
+.chip.brand{background:var(--brand-soft); color:var(--brand-ink); border-color:transparent}
+.chip.teal{background:var(--teal-soft); color:var(--teal); border-color:transparent}
+.row{display:flex; gap:8px; flex-wrap:wrap; align-items:center}
+.btn{display:inline-flex; align-items:center; justify-content:center; gap:8px; font-weight:600; font-size:15px;
+  padding:13px 18px; border-radius:14px; transition:.16s; border:1px solid transparent}
+.btn svg{width:18px; height:18px}
+.btn-primary{background:var(--brand); color:#fff}
+.btn-primary:hover{filter:brightness(1.06); transform:translateY(-1px)}
+.btn-primary:disabled{opacity:.5; cursor:default; transform:none; filter:none}
+.btn-ghost{background:var(--surface); border-color:var(--line); color:var(--ink)}
+.btn-ghost:hover{border-color:var(--brand); color:var(--brand)}
+.btn-block{width:100%}
+.muted{color:var(--ink-soft)}
+.faint{color:var(--ink-faint)}
+.divider{height:1px; background:var(--line); margin:16px 0}
+
+/* ---------- library ---------- */
+.hero-line{font-size:15px; color:var(--ink-soft); margin-top:2px}
+.import-card{border:1.5px dashed color-mix(in srgb,var(--brand) 45%,var(--line)); background:
+  linear-gradient(180deg,color-mix(in srgb,var(--brand-soft) 55%,transparent),transparent);
+  border-radius:var(--radius); padding:22px 18px; text-align:center; position:relative; transition:.18s}
+.import-card:hover{border-color:var(--brand)}
+.import-ic{width:52px; height:52px; margin:0 auto 12px; border-radius:15px; display:grid; place-items:center;
+  background:var(--surface); border:1px solid var(--line); color:var(--brand); box-shadow:var(--shadow)}
+.import-ic svg{width:26px; height:26px}
+.chapter-card{display:block; width:100%; text-align:left; margin-top:14px; padding:0; overflow:hidden; transition:.16s}
+.chapter-card:hover{transform:translateY(-2px); border-color:color-mix(in srgb,var(--brand) 40%,var(--line))}
+.cc-top{padding:16px 16px 12px}
+.cc-title{font-size:20px; letter-spacing:-.01em}
+.cc-meta{font-family:var(--mono); font-size:11.5px; color:var(--ink-faint); margin-top:3px}
+.cc-tags{padding:0 16px 14px}
+.progress{height:7px; border-radius:99px; background:var(--surface-2); overflow:hidden}
+.progress > i{display:block; height:100%; border-radius:99px; background:linear-gradient(90deg,var(--teal),var(--brand))}
+.cc-foot{display:flex; align-items:center; gap:10px; padding:12px 16px; border-top:1px solid var(--line); background:var(--surface-2)}
+
+/* ---------- tabs ---------- */
+.subbar{position:sticky; top:0; z-index:25; background:color-mix(in srgb,var(--ground) 88%,transparent);
+  backdrop-filter:blur(14px); border-bottom:1px solid var(--line)}
+.subbar-top{display:flex; align-items:center; gap:10px; padding:calc(env(safe-area-inset-top) + 10px) 14px 8px}
+.back{width:38px; height:38px; flex:0 0 auto}
+.subbar h2{font-size:17px; letter-spacing:-.01em; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+.tabs{display:flex; gap:4px; padding:0 10px 8px; overflow-x:auto; scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tab{flex:0 0 auto; display:flex; align-items:center; gap:6px; padding:8px 13px; border-radius:11px; font-size:13.5px; font-weight:600;
+  color:var(--ink-faint); transition:.14s; white-space:nowrap}
+.tab svg{width:16px; height:16px}
+.tab[aria-selected="true"]{background:var(--brand); color:#fff}
+.tab:not([aria-selected="true"]):hover{color:var(--ink); background:var(--surface-2)}
+
+/* ---------- overview ---------- */
+.stat-grid{display:grid; grid-template-columns:1fr 1fr; gap:10px}
+.stat{padding:14px; border-radius:14px; background:var(--brand-soft); color:var(--brand-ink)}
+.stat.t{background:var(--teal-soft); color:var(--teal)}
+.stat .k{font-family:var(--mono); font-size:11px; letter-spacing:.1em; text-transform:uppercase; opacity:.8}
+.stat .v{font-family:var(--display); font-weight:600; font-size:22px; margin-top:2px}
+.sect-h{font-family:var(--mono); font-size:12px; letter-spacing:.12em; text-transform:uppercase; color:var(--brand);
+  font-weight:600; margin:24px 0 10px}
+.bullet{display:flex; gap:12px; padding:6px 0; align-items:flex-start}
+.bnum{flex:0 0 auto; width:26px; height:26px; border-radius:8px; background:var(--teal-soft); color:var(--teal);
+  display:grid; place-items:center; font-family:var(--mono); font-size:12.5px; font-weight:600; margin-top:1px}
+.bnum.check{background:var(--good-soft); color:var(--good)}
+.term{padding:13px 14px; border-radius:12px; background:var(--surface-2); border:1px solid var(--line); margin-top:8px}
+.term b{color:var(--brand); font-weight:600}
+
+/* ---------- mindmap ---------- */
+.canvas-wrap{position:relative; height:60vh; min-height:380px; border-radius:var(--radius); overflow:hidden;
+  border:1px solid var(--line); background:
+  radial-gradient(circle at 50% 40%, color-mix(in srgb,var(--brand-soft) 40%,var(--surface)), var(--surface))}
+.canvas-wrap canvas{width:100%; height:100%; display:block; touch-action:none}
+.mm-hint{position:absolute; left:50%; bottom:12px; transform:translateX(-50%); z-index:2}
+.node-pop{position:absolute; z-index:5; left:16px; right:16px; bottom:16px; padding:16px;
+  border-radius:var(--radius); background:var(--surface); border:1px solid var(--line); box-shadow:var(--shadow-lg);
+  animation:rise .22s ease}
+.node-pop h3{font-size:18px; margin-bottom:4px}
+
+/* ---------- diagrams ---------- */
+.dg{margin-bottom:16px}
+.dg-badge{font-family:var(--mono); font-size:10.5px; letter-spacing:.1em; text-transform:uppercase; font-weight:600;
+  padding:3px 9px; border-radius:999px; background:var(--brand-soft); color:var(--brand-ink)}
+.dnode{border:1px solid color-mix(in srgb,var(--brand) 35%,var(--line)); background:color-mix(in srgb,var(--brand) 7%,var(--surface));
+  border-radius:12px; padding:11px 14px}
+.dnode .l{font-weight:600}
+.dnode .d{font-size:13.5px; color:var(--ink-soft)}
+.darrow{display:grid; place-items:center; color:var(--brand); padding:3px 0}
+.darrow svg{width:20px; height:20px}
+.dcols{display:grid; grid-template-columns:1fr 1fr; gap:10px}
+.dtl{display:flex; gap:12px; align-items:flex-start}
+.dtl .dot{flex:0 0 auto; width:13px; height:13px; border-radius:50%; background:var(--brand); margin-top:6px}
+.dtl .stem{flex:0 0 auto; width:2px; align-self:stretch; background:color-mix(in srgb,var(--brand) 40%,transparent); margin:6px 5px 0}
+
+/* ---------- tutor ---------- */
+.chat{display:flex; flex-direction:column; gap:12px; padding:4px 0 12px}
+.bubble{max-width:85%; padding:12px 14px; border-radius:16px; font-size:15px; line-height:1.5}
+.bubble.u{align-self:flex-end; background:var(--brand); color:#fff; border-bottom-right-radius:5px}
+.bubble.a{align-self:flex-start; background:var(--surface); border:1px solid var(--line); border-bottom-left-radius:5px}
+.bubble.a .cites{display:flex; gap:6px; margin-top:9px; flex-wrap:wrap}
+.suggest{display:flex; flex-direction:column; gap:8px; margin-top:10px}
+.suggest button{text-align:left; padding:13px 14px; border-radius:12px; background:var(--surface-2); border:1px solid var(--line);
+  font-size:14.5px; color:var(--ink); transition:.14s}
+.suggest button:hover{border-color:var(--brand); color:var(--brand)}
+.composer{position:sticky; bottom:0; display:flex; gap:8px; padding:12px 0 calc(env(safe-area-inset-bottom) + 12px);
+  background:linear-gradient(180deg,transparent,var(--ground) 30%)}
+.composer input{flex:1; padding:13px 15px; border-radius:14px; border:1px solid var(--line); background:var(--surface);
+  color:var(--ink); font-family:inherit; font-size:15px}
+.send{width:48px; height:48px; flex:0 0 auto; border-radius:14px; background:var(--brand); color:#fff; display:grid; place-items:center}
+.send:disabled{opacity:.45; cursor:default}
+
+/* ---------- tests ---------- */
+.seg{display:flex; gap:6px; flex-wrap:wrap}
+.seg button{padding:9px 13px; border-radius:11px; border:1px solid var(--line); background:var(--surface); font-size:13.5px; font-weight:600; color:var(--ink-soft); transition:.14s}
+.seg button[aria-pressed="true"]{background:var(--brand); color:#fff; border-color:transparent}
+.attempt{display:flex; align-items:center; gap:10px; padding:12px 14px; border-radius:12px; background:var(--surface-2); border:1px solid var(--line); margin-top:8px; width:100%; text-align:left}
+.scorepill{font-family:var(--mono); font-weight:600; font-size:13px; padding:3px 9px; border-radius:8px}
+
+/* ---------- quiz taker ---------- */
+.qbar{height:6px; background:var(--surface-2)}
+.qbar > i{display:block; height:100%; background:linear-gradient(90deg,var(--teal),var(--brand)); transition:width .3s}
+.opt{display:flex; align-items:center; gap:13px; width:100%; text-align:left; padding:15px; border-radius:14px;
+  border:1.5px solid var(--line); background:var(--surface); margin-top:10px; transition:.14s; font-size:15.5px}
+.opt:hover{border-color:color-mix(in srgb,var(--brand) 50%,var(--line))}
+.opt[aria-pressed="true"]{border-color:var(--brand); background:var(--brand-soft)}
+.opt .radio{width:22px; height:22px; flex:0 0 auto; border-radius:50%; border:2px solid var(--ink-faint); display:grid; place-items:center; transition:.14s}
+.opt[aria-pressed="true"] .radio{border-color:var(--brand)}
+.opt[aria-pressed="true"] .radio::after{content:""; width:11px; height:11px; border-radius:50%; background:var(--brand)}
+.qnav{position:sticky; bottom:0; display:flex; gap:10px; padding:12px 16px calc(env(safe-area-inset-bottom) + 12px);
+  background:color-mix(in srgb,var(--ground) 90%,transparent); backdrop-filter:blur(12px); border-top:1px solid var(--line)}
+textarea.short{width:100%; min-height:130px; padding:14px; border-radius:14px; border:1px solid var(--line); background:var(--surface);
+  color:var(--ink); font-family:inherit; font-size:15.5px; resize:vertical}
+
+/* ---------- result ---------- */
+.ring-wrap{display:grid; place-items:center; padding:8px 0 4px}
+.ring{position:relative; width:150px; height:150px}
+.ring svg{transform:rotate(-90deg)}
+.ring .pct{position:absolute; inset:0; display:grid; place-items:center; font-family:var(--display); font-weight:700; font-size:38px}
+.topic-row{display:flex; align-items:center; gap:10px; margin:9px 0}
+.topic-row .nm{flex:1; font-size:14.5px}
+.topic-bar{width:110px; height:8px; border-radius:99px; background:var(--surface-2); overflow:hidden}
+.topic-bar > i{display:block; height:100%; border-radius:99px}
+.advice{background:var(--teal-soft); border:1px solid transparent; border-radius:var(--radius); padding:16px; display:flex; gap:12px}
+.advice svg{width:22px; height:22px; color:var(--teal); flex:0 0 auto; margin-top:2px}
+.review{padding:15px; border-radius:14px; border:1px solid var(--line); background:var(--surface); margin-top:12px}
+.review .head{display:flex; gap:10px; align-items:flex-start}
+.review .stat-ic{flex:0 0 auto; width:24px; height:24px; border-radius:50%; display:grid; place-items:center}
+.review .stat-ic svg{width:15px; height:15px; color:#fff}
+.ans{display:flex; gap:8px; align-items:center; padding:5px 0; font-size:14.5px}
+.fb{margin-top:9px; padding:11px 13px; border-radius:11px; font-size:14px}
+
+/* ---------- sheet / modal ---------- */
+.scrim{position:fixed; inset:0; z-index:60; background:rgba(10,12,22,.5); display:grid; align-items:end; justify-items:center;
+  animation:fade .2s ease}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+.sheet{width:100%; max-width:520px; background:var(--surface); border-radius:22px 22px 0 0; padding:22px 18px calc(env(safe-area-inset-bottom) + 22px);
+  box-shadow:var(--shadow-lg); animation:up .28s cubic-bezier(.2,.7,.2,1); max-height:88vh; overflow-y:auto}
+@keyframes up{from{transform:translateY(100%)} to{transform:none}}
+.sheet .grab{width:40px; height:4px; border-radius:99px; background:var(--line); margin:0 auto 16px}
+.field{width:100%; padding:13px 15px; border-radius:13px; border:1px solid var(--line); background:var(--surface-2);
+  color:var(--ink); font-family:inherit; font-size:15px; margin-top:6px}
+label.fl{font-size:13.5px; font-weight:600; color:var(--ink-soft)}
+.note{font-size:13px; color:var(--ink-faint); line-height:1.5}
+
+.banner{display:flex; gap:11px; align-items:flex-start; padding:13px 15px; border-radius:14px; background:var(--warn-soft);
+  border:1px solid color-mix(in srgb,var(--warn) 30%,transparent); font-size:13.5px; color:var(--ink); line-height:1.5}
+.banner svg{width:19px; height:19px; color:var(--warn); flex:0 0 auto; margin-top:1px}
+.empty{text-align:center; padding:40px 20px; color:var(--ink-soft)}
+.empty .ic{width:54px; height:54px; margin:0 auto 14px; color:var(--brand); opacity:.8}
+.empty .ic svg{width:54px; height:54px}
+.toast{position:fixed; left:50%; bottom:26px; transform:translateX(-50%); z-index:80; background:var(--ink); color:var(--ground);
+  padding:12px 18px; border-radius:12px; font-size:14px; font-weight:500; box-shadow:var(--shadow-lg); animation:rise .25s ease}
+</style>
+
+<div id="app"></div>
+
+<script>
+"use strict";
+/* ============================================================
+   Study with AI — mobile web preview
+   A front-end demo of the product: import a chapter, then learn it
+   with mock tests, a mind map, diagrams and a tutor.
+   Live generation from your own PDF runs against NVIDIA NIM in the
+   connected app; this shareable preview runs the study experience on
+   a built-in chapter, entirely on your device.
+   ============================================================ */
+
+/* ---------- tiny helpers ---------- */
+const $ = (s, r=document) => r.querySelector(s);
+const el = (t, a={}, kids=[]) => { const n=document.createElement(t);
+  for(const k in a){ const v=a[k];
+    if(k==="class")n.className=v; else if(k==="html")n.innerHTML=v; else if(k.startsWith("on"))n.addEventListener(k.slice(2),v);
+    else if(v===null||v===false||v===undefined){/* skip */} else n.setAttribute(k,v); }
+  (Array.isArray(kids)?kids:[kids]).forEach(c=>c!=null&&n.append(c.nodeType?c:document.createTextNode(c))); return n; };
+const svg = (p, w=24) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${w/12}" stroke-linecap="round" stroke-linejoin="round">${p}</svg>`;
+const IC = {
+  book: svg('<path d="M4 5.5A1.5 1.5 0 0 1 5.5 4H11v15H5.5A1.5 1.5 0 0 0 4 20.5z"/><path d="M20 5.5A1.5 1.5 0 0 0 18.5 4H13v15h5.5a1.5 1.5 0 0 1 1.5 1.5z"/>'),
+  spark: svg('<path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5 18 18M18 6l-2.5 2.5M8.5 15.5 6 18"/>'),
+  gear: svg('<circle cx="12" cy="12" r="3"/><path d="M19 12a7 7 0 0 0-.1-1l2-1.6-2-3.4-2.4 1a7 7 0 0 0-1.7-1L14.5 2h-5l-.3 2.9a7 7 0 0 0-1.7 1l-2.4-1-2 3.4 2 1.6a7 7 0 0 0 0 2l-2 1.6 2 3.4 2.4-1a7 7 0 0 0 1.7 1l.3 2.9h5l.3-2.9a7 7 0 0 0 1.7-1l2.4 1 2-3.4-2-1.6a7 7 0 0 0 .1-1Z"/>'),
+  upload: svg('<path d="M12 15V4M8 8l4-4 4 4"/><path d="M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/>'),
+  back: svg('<path d="M15 5l-7 7 7 7"/>'),
+  doc: svg('<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/>'),
+  tree: svg('<circle cx="12" cy="5" r="2.4"/><circle cx="6" cy="18" r="2.4"/><circle cx="18" cy="18" r="2.4"/><path d="M12 7.4V12M12 12H6.5A.5.5 0 0 0 6 12.5v3M12 12h5.5a.5.5 0 0 1 .5.5v3"/>'),
+  flow: svg('<rect x="4" y="4" width="7" height="6" rx="1.4"/><rect x="13" y="14" width="7" height="6" rx="1.4"/><path d="M7.5 10v3a1.5 1.5 0 0 0 1.5 1.5h4"/>'),
+  chat: svg('<path d="M20 11.5a7.5 7.5 0 0 1-10.9 6.7L4 20l1.8-5.1A7.5 7.5 0 1 1 20 11.5Z"/>'),
+  quiz: svg('<path d="M9 9a3 3 0 1 1 4 2.8c-.8.4-1 .9-1 1.7v.5"/><path d="M12 17.5h.01"/><rect x="3.5" y="3.5" width="17" height="17" rx="3"/>'),
+  send: svg('<path d="M4 12l16-8-6 16-2.5-6.5z"/>'),
+  clock: svg('<circle cx="12" cy="12" r="8.5"/><path d="M12 8v4.5l3 2"/>'),
+  gauge: svg('<path d="M12 13l4-4"/><path d="M4 16a8 8 0 1 1 16 0"/>'),
+  bulb: svg('<path d="M9 18h6M10 21h4M12 3a6 6 0 0 1 4 10.5c-.7.6-1 1.2-1 2V16H9v-.5c0-.8-.3-1.4-1-2A6 6 0 0 1 12 3Z"/>'),
+  check: svg('<path d="M5 12l5 5 9-11"/>', 16),
+  x: svg('<path d="M6 6l12 12M18 6 6 18"/>', 16),
+  dot: svg('<circle cx="12" cy="12" r="5"/>', 16),
+  arrow: svg('<path d="M12 5v14M6 13l6 6 6-6"/>'),
+  refresh: svg('<path d="M4 12a8 8 0 0 1 14-5.3L20 8M20 4v4h-4"/><path d="M20 12a8 8 0 0 1-14 5.3L4 16M4 20v-4h4"/>'),
+  flag: svg('<path d="M5 21V4M5 4h11l-2 4 2 4H5"/>'),
+  loop: svg('<path d="M17 4l3 3-3 3"/><path d="M20 7H9a5 5 0 0 0-5 5"/><path d="M7 20l-3-3 3-3"/><path d="M4 17h11a5 5 0 0 0 5-5"/>'),
+};
+
+/* ---------- built-in chapter + study pack ---------- */
+const SAMPLE = {
+  id: "photosynthesis",
+  title: "Photosynthesis",
+  subject: "Biology · Class 10",
+  fileName: "biology_ch6_photosynthesis.pdf",
+  pages: 14, words: 3120,
+  overview: {
+    difficulty: "Moderate", minutes: 35,
+    summary: "Photosynthesis is the process by which green plants, algae and some bacteria convert light energy into chemical energy stored in glucose. Using chlorophyll inside chloroplasts, they take in carbon dioxide and water and, driven by sunlight, produce glucose and release oxygen. The process has two connected stages: the light-dependent reactions in the thylakoid membranes, which capture light energy and make ATP and NADPH while splitting water; and the light-independent Calvin cycle in the stroma, which uses that ATP and NADPH to fix carbon dioxide into sugar. The overall rate is shaped by light intensity, carbon-dioxide concentration and temperature. Photosynthesis underpins almost every food chain and is the original source of the oxygen in our atmosphere.",
+    objectives: [
+      "Explain how plants convert light energy into chemical energy.",
+      "Write and balance the overall equation for photosynthesis.",
+      "Distinguish the light-dependent reactions from the Calvin cycle.",
+      "Describe how light, CO₂ and temperature affect the rate.",
+      "Relate photosynthesis to food chains and the oxygen cycle."
+    ],
+    keyPoints: [
+      "Photosynthesis happens in chloroplasts, mainly in the leaf mesophyll.",
+      "Chlorophyll absorbs mostly red and blue light and reflects green.",
+      "Light reactions split water (photolysis), releasing O₂ and making ATP + NADPH.",
+      "The Calvin cycle fixes CO₂ using ATP and NADPH to build glucose.",
+      "The balanced equation is 6CO₂ + 6H₂O →(light) C₆H₁₂O₆ + 6O₂.",
+      "A limiting factor is whichever of light, CO₂ or temperature is in shortest supply.",
+      "Above ~40 °C the enzymes denature and the rate falls sharply."
+    ],
+    terms: [
+      ["Chlorophyll", "The green pigment in chloroplasts that absorbs light energy for photosynthesis."],
+      ["Photolysis", "The light-driven splitting of water into hydrogen ions, electrons and oxygen."],
+      ["Stroma", "The fluid inside the chloroplast where the Calvin cycle takes place."],
+      ["Thylakoid", "Stacked membrane discs in the chloroplast where the light reactions occur."],
+      ["ATP", "The energy-carrying molecule made in the light reactions and spent in the Calvin cycle."],
+      ["Limiting factor", "The factor in shortest supply that caps the rate of photosynthesis."]
+    ]
+  },
+  mindmap: {
+    label:"Photosynthesis", note:"Converting light energy into glucose in green plants.", children:[
+      {label:"Where & pigments", note:"Occurs in chloroplasts of mesophyll cells.", children:[
+        {label:"Chloroplast"}, {label:"Chlorophyll"}, {label:"Red & blue light"} ]},
+      {label:"Light reactions", note:"In the thylakoid membranes; need light.", children:[
+        {label:"Photolysis of water"}, {label:"Releases O₂"}, {label:"Makes ATP + NADPH"} ]},
+      {label:"Calvin cycle", note:"In the stroma; does not need light directly.", children:[
+        {label:"CO₂ fixation"}, {label:"Uses ATP + NADPH"}, {label:"Builds glucose"} ]},
+      {label:"Rate factors", note:"Limited by whichever is in shortest supply.", children:[
+        {label:"Light intensity"}, {label:"CO₂ level"}, {label:"Temperature"} ]},
+      {label:"Why it matters", note:"Base of food chains and atmospheric oxygen.", children:[
+        {label:"Food chains"}, {label:"Oxygen cycle"} ]}
+    ]
+  },
+  diagrams: [
+    { type:"flow", title:"The overall process", caption:"How raw inputs become glucose and oxygen.",
+      nodes:[["a","Sunlight absorbed","Chlorophyll captures light energy"],["b","Water split","Photolysis frees electrons + O₂"],
+             ["c","ATP + NADPH made","Energy carriers for the next stage"],["d","CO₂ fixed","Calvin cycle builds sugar"],["e","Glucose + O₂","Stored energy; oxygen released"]],
+      edges:[["a","b"],["b","c"],["c","d"],["d","e"]] },
+    { type:"cycle", title:"The Calvin cycle", caption:"A repeating loop that regenerates its starting molecule.",
+      nodes:[["1","CO₂ enters","Joins a 5-carbon acceptor"],["2","Fixed to 3-carbon","Unstable 6-C splits in two"],
+             ["3","Reduced by ATP/NADPH","Forms G3P sugar"],["4","Acceptor regenerated","Ready for more CO₂"]],
+      edges:[["1","2"],["2","3"],["3","4"],["4","1"]] },
+    { type:"comparison", title:"Light reactions vs Calvin cycle", caption:"The two stages side by side.",
+      nodes:[["l1","Needs light directly","","Light reactions"],["l2","In thylakoid membranes","","Light reactions"],["l3","Splits water, makes O₂","","Light reactions"],
+             ["c1","No direct light needed","","Calvin cycle"],["c2","In the stroma","","Calvin cycle"],["c3","Fixes CO₂ into glucose","","Calvin cycle"]],
+      edges:[] },
+    { type:"hierarchy", title:"Factors affecting the rate", caption:"How the main factors branch.",
+      nodes:[["r","Rate of photosynthesis",""],["a","Light intensity","More light → faster, until saturated"],["b","CO₂ concentration","More CO₂ → faster, until saturated"],["c","Temperature","Rises then falls past ~40 °C"]],
+      edges:[["r","a"],["r","b"],["r","c"]] }
+  ],
+  tutor: [
+    { q:"Explain the main idea of this chapter simply.",
+      a:"Plants make their own food using light. Inside the chloroplasts, chlorophyll captures sunlight and uses its energy to combine carbon dioxide from the air with water from the soil. This produces glucose — a sugar the plant uses for energy and growth — and releases oxygen as a by-product. It happens in two linked stages: the light reactions capture the energy, and the Calvin cycle uses that energy to build the sugar.\n\nQuick check: which gas do plants take in, and which do they give out?",
+      pages:[1,2,5] },
+    { q:"What's the hardest concept here, and why?",
+      a:"For most students it's keeping the two stages straight. The light reactions happen in the thylakoid membranes, need light, split water, and produce ATP, NADPH and oxygen. The Calvin cycle happens in the stroma, does not use light directly, and spends that ATP and NADPH to fix CO₂ into glucose. The trap is thinking the Calvin cycle is the 'dark' reaction that only runs at night — it doesn't; it just doesn't use light itself, and it depends on the products the light reactions make.",
+      pages:[5,7,8] },
+    { q:"Give me a worked example about limiting factors.",
+      a:"Suppose a plant sits in bright light with plenty of CO₂ but the room is cold, at 5 °C. Even though light and CO₂ are abundant, the rate stays low — temperature is the limiting factor, because the enzymes work slowly when cold. Warm the room toward 25 °C and the rate climbs. Keep heating past about 40 °C and it crashes, because the enzymes denature. The limiting factor is always whichever input is currently holding the rate back.",
+      pages:[10,11] },
+    { q:"What am I most likely to be tested on?",
+      a:"Three things come up almost every time: (1) writing and balancing the overall equation, 6CO₂ + 6H₂O →(light) C₆H₁₂O₆ + 6O₂; (2) telling the light reactions apart from the Calvin cycle — location, whether light is needed, and what each produces; and (3) explaining limiting factors with a graph. If you can do those three confidently, you've covered the bulk of the marks.",
+      pages:[2,7,11] }
+  ],
+  quiz: {
+    id:"builtin-quiz", title:"Mock test — Photosynthesis", minutes:12,
+    questions:[
+      { type:"mcq", topic:"Inputs & outputs", marks:1,
+        stem:"Which pair lists the raw materials a plant uses for photosynthesis?",
+        options:["Glucose and oxygen","Carbon dioxide and water","Oxygen and water","Glucose and carbon dioxide"],
+        correct:1, explain:"Photosynthesis takes in CO₂ and water; glucose and oxygen are the products, not the raw materials." },
+      { type:"mcq", topic:"Pigments", marks:1,
+        stem:"Chlorophyll appears green because it mainly…",
+        options:["absorbs green light","reflects red and blue light","reflects green light","absorbs all visible light"],
+        correct:2, explain:"Chlorophyll absorbs red and blue light and reflects green, which is why leaves look green." },
+      { type:"mcq", topic:"Light reactions", marks:1,
+        stem:"The oxygen released during photosynthesis comes directly from…",
+        options:["carbon dioxide","glucose","the splitting of water","the stroma"],
+        correct:2, explain:"Photolysis splits water in the light reactions, and that is the source of the released O₂." },
+      { type:"mcq", topic:"Calvin cycle", marks:1,
+        stem:"Where in the chloroplast does the Calvin cycle take place?",
+        options:["Thylakoid membranes","Stroma","Cell wall","Mitochondria"],
+        correct:1, explain:"The Calvin cycle runs in the stroma; the light reactions run in the thylakoid membranes." },
+      { type:"mcq", topic:"Rate factors", marks:1,
+        stem:"In bright light with plenty of CO₂ but at 5 °C, the rate is low. The limiting factor is…",
+        options:["light intensity","CO₂ concentration","temperature","chlorophyll"],
+        correct:2, explain:"Light and CO₂ are plentiful, so the cold temperature is what holds the rate back." },
+      { type:"mcq", topic:"Equation", marks:1,
+        stem:"Which is the balanced equation for photosynthesis?",
+        options:["6CO₂ + 6H₂O → C₆H₁₂O₆ + 6O₂","CO₂ + H₂O → C₆H₁₂O₆ + O₂","C₆H₁₂O₆ + 6O₂ → 6CO₂ + 6H₂O","6O₂ + 6H₂O → C₆H₁₂O₆ + 6CO₂"],
+        correct:0, explain:"Six CO₂ and six water give one glucose and six oxygen; option 3 is respiration reversed." },
+      { type:"true_false", topic:"Calvin cycle", marks:1,
+        stem:"The Calvin cycle can only happen in darkness.",
+        options:["True","False"], correct:1,
+        explain:"False — it doesn't use light directly, but it needs ATP and NADPH from the light reactions, so it runs while those are available." },
+      { type:"true_false", topic:"Rate factors", marks:1,
+        stem:"Raising the temperature well above 40 °C keeps increasing the rate of photosynthesis.",
+        options:["True","False"], correct:1,
+        explain:"False — beyond about 40 °C the enzymes denature and the rate falls sharply." },
+      { type:"short", topic:"Two stages", marks:3,
+        stem:"Describe two differences between the light-dependent reactions and the Calvin cycle.",
+        model:"Any two: location (thylakoid membranes vs stroma); light needed directly vs not; splits water / makes O₂, ATP, NADPH vs fixes CO₂ into glucose using ATP and NADPH.",
+        keywords:["thylakoid","stroma","light","water","o2","oxygen","atp","nadph","co2","carbon dioxide","glucose","fix"] },
+      { type:"short", topic:"Importance", marks:3,
+        stem:"Explain why photosynthesis is important for life on Earth.",
+        model:"It is the base of most food chains (produces the glucose/energy other organisms depend on) and it releases the oxygen that most living things need to breathe.",
+        keywords:["food chain","energy","glucose","oxygen","o2","breathe","atmosphere","producer"] }
+    ]
+  }
+};
+
+/* ---------- state + persistence ---------- */
+const STORE = "studywithai.preview.v1";
+let DB = load();
+function load(){ try{ return JSON.parse(localStorage.getItem(STORE)) || {attempts:{}, imported:[]}; }catch(e){ return {attempts:{}, imported:[]}; } }
+function save(){ try{ localStorage.setItem(STORE, JSON.stringify(DB)); }catch(e){} }
+
+let route = {name:"library"};
+const go = (name, p={}) => { route = {name, ...p}; window.scrollTo(0,0); render(); };
+
+/* ---------- app render ---------- */
+const app = $("#app");
+function render(){
+  app.innerHTML = "";
+  const scr = ({library:Library, chapter:Chapter, quiz:Quiz, result:Result})[route.name] || Library;
+  app.append(scr());
+}
+
+/* ================= LIBRARY ================= */
+function Library(){
+  const wrap = el("div",{class:"screen"});
+  wrap.append(AppBar());
+  const body = el("div",{class:"wrap"});
+
+  body.append(el("div",{class:"eyebrow"}, "Your library"));
+  body.append(el("h1",{style:"font-size:30px;letter-spacing:-.02em;margin-top:4px"}, "Learn any chapter"));
+  body.append(el("p",{class:"hero-line"}, "Import a chapter PDF and study it properly — with mock tests, a mind map, diagrams and a tutor that only uses your chapter."));
+
+  const file = el("input",{type:"file", accept:"application/pdf,.pdf,.txt,.md", style:"display:none",
+    onchange:e=>handleImport(e.target.files[0])});
+  const imp = el("button",{class:"import-card", style:"margin-top:18px", onclick:()=>file.click()},[
+    el("div",{class:"import-ic", html:IC.upload}),
+    el("div",{style:"font-family:var(--display);font-weight:600;font-size:19px"}, "Import a chapter PDF"),
+    el("div",{class:"note", style:"margin-top:4px"}, "Tap to choose a file from your phone"),
+    file
+  ]);
+  body.append(imp);
+
+  // chapter cards
+  body.append(ChapterCard(SAMPLE, true));
+  DB.imported.forEach(ch => body.append(ImportedCard(ch)));
+
+  body.append(el("div",{class:"divider"}));
+  body.append(LiveNote());
+
+  wrap.append(body);
+  return wrap;
+}
+
+function AppBar(){
+  return el("header",{class:"appbar"},[
+    el("div",{class:"wordmark"},[ el("div",{class:"mark", html:'<span style="color:#fff">'+IC.spark+'</span>'}), "Study with AI" ]),
+    el("div",{class:"spacer"}),
+    el("button",{class:"iconbtn","aria-label":"Settings", html:IC.gear, onclick:openSettings})
+  ]);
+}
+
+function pct(id){ const a=(DB.attempts[id]||[]); return a.length? Math.max(...a.map(x=>x.percent)) : null; }
+
+function ChapterCard(ch, isSample){
+  const best = pct(ch.quiz.id);
+  const attempts = (DB.attempts[ch.quiz.id]||[]).length;
+  const card = el("button",{class:"card chapter-card", onclick:()=>go("chapter",{tab:"overview"})},[
+    el("div",{class:"cc-top"},[
+      el("div",{class:"cc-title"}, ch.title),
+      el("div",{class:"cc-meta"}, `${ch.pages} pages · ${ch.words.toLocaleString()} words · ${ch.subject}`)
+    ]),
+    el("div",{class:"cc-tags"},[
+      el("div",{class:"row"},[
+        chip("Overview","brand"), chip("Mind map"), chip("4 diagrams"), chip("Tutor"), chip("Mock test")
+      ])
+    ]),
+    best!=null ? el("div",{class:"cc-foot"},[
+      el("div",{class:"progress", style:"flex:1"},[ el("i",{style:`width:${best}%`}) ]),
+      el("span",{class:"mono", style:"font-size:12px;font-weight:600"}, `Best ${best}%`)
+    ]) : el("div",{class:"cc-foot"},[
+      isSample? chip("★ Built-in sample — fully interactive","teal") : chip("Ready to study")
+    ])
+  ]);
+  return card;
+}
+function ImportedCard(ch){
+  return el("div",{class:"card chapter-card", style:"cursor:default"},[
+    el("div",{class:"cc-top"},[
+      el("div",{class:"cc-title"}, ch.title),
+      el("div",{class:"cc-meta"}, `${ch.kind} · ${ch.detail}`)
+    ]),
+    el("div",{class:"cc-tags"},[ ch.text
+      ? el("div",{class:"banner", style:"background:var(--teal-soft);border-color:transparent"},[
+          el("span",{html:IC.check, style:"color:var(--teal)"}),
+          el("div",{},[ el("b",{},"Text extracted on your device — "), `${ch.wordCount.toLocaleString()} words ready. Connect NVIDIA NIM in the full app to generate a study pack from it.` ])
+        ])
+      : el("div",{class:"banner"},[
+          el("span",{html:IC.spark}),
+          el("div",{},[ el("b",{},"PDF received. "), "Understanding a PDF and generating tests, mind maps and diagrams from it runs on NVIDIA NIM in the connected app — see the note below." ])
+        ])
+    ])
+  ]);
+}
+
+function LiveNote(){
+  return el("div",{class:"card pad", style:"background:var(--surface-2)"},[
+    el("div",{class:"row", style:"gap:10px"},[
+      el("span",{class:"chip brand", html:IC.spark+" NVIDIA NIM"}),
+      el("span",{class:"faint", style:"font-size:12.5px"}, "the intelligence layer")
+    ]),
+    el("p",{class:"note", style:"margin-top:10px"}, "This shareable preview runs the full study experience on a built-in chapter, right here on your phone — no key, no account. Generating a study pack from your own uploaded PDF needs the connected app, where every request goes to an NVIDIA NIM model. Your PDF never leaves your device except as short excerpts inside those prompts.")
+  ]);
+}
+
+function handleImport(f){
+  if(!f) return;
+  const kb = f.size/1024, detail = kb>1024? (kb/1024).toFixed(1)+" MB" : Math.round(kb)+" KB";
+  const isText = /\.(txt|md)$/i.test(f.name) || f.type.startsWith("text");
+  if(isText){
+    const r = new FileReader();
+    r.onload = () => {
+      const text = String(r.result||"").trim();
+      const words = text? text.split(/\s+/).length : 0;
+      DB.imported.unshift({ title:cleanName(f.name), kind:"Text file", detail, text:true, wordCount:words });
+      save(); toast("Imported — text extracted on your device"); render();
+    };
+    r.readAsText(f);
+  } else {
+    DB.imported.unshift({ title:cleanName(f.name), kind:"PDF", detail, text:false });
+    save(); toast("PDF received"); render();
+  }
+}
+function cleanName(n){ return n.replace(/\.(pdf|txt|md)$/i,"").replace(/[_-]+/g," ").replace(/\b\w/g,c=>c.toUpperCase()).trim() || "Imported chapter"; }
+
+/* ================= CHAPTER ================= */
+const TABS = [
+  ["overview","Overview",IC.doc],["mindmap","Mind map",IC.tree],["diagrams","Diagrams",IC.flow],
+  ["tutor","Tutor",IC.chat],["tests","Tests",IC.quiz]
+];
+function Chapter(){
+  const ch = SAMPLE;
+  const wrap = el("div",{class:"screen"});
+  // sub app bar with tabs
+  const sub = el("div",{class:"subbar"},[
+    el("div",{class:"subbar-top"},[
+      el("button",{class:"iconbtn back","aria-label":"Back", html:IC.back, onclick:()=>go("library")}),
+      el("div",{style:"min-width:0"},[
+        el("h2",{}, ch.title),
+        el("div",{class:"cc-meta"}, `${ch.pages} pages · ${ch.subject}`)
+      ])
+    ]),
+    el("div",{class:"tabs", role:"tablist"},
+      TABS.map(([id,label,icon]) => el("button",{class:"tab", role:"tab","aria-selected":String(route.tab===id),
+        html:icon+"<span>"+label+"</span>", onclick:()=>go("chapter",{tab:id})})))
+  ]);
+  wrap.append(sub);
+
+  const body = el("div",{class:"wrap"});
+  ({overview:TabOverview, mindmap:TabMindmap, diagrams:TabDiagrams, tutor:TabTutor, tests:TabTests}[route.tab]||TabOverview)(body, ch);
+  wrap.append(body);
+  return wrap;
+}
+
+function TabOverview(body, ch){
+  const o = ch.overview;
+  body.append(el("div",{class:"stat-grid"},[
+    el("div",{class:"stat"},[ el("div",{class:"k"},"Difficulty"), el("div",{class:"v"},o.difficulty) ]),
+    el("div",{class:"stat t"},[ el("div",{class:"k"},"Focused study"), el("div",{class:"v"},o.minutes+" min") ])
+  ]));
+  body.append(el("div",{class:"sect-h"},"Summary"));
+  body.append(el("p",{style:"font-size:16px;line-height:1.6"}, o.summary));
+
+  body.append(el("div",{class:"sect-h"},"What you'll be able to do"));
+  o.objectives.forEach(t=> body.append(el("div",{class:"bullet"},[ el("div",{class:"bnum check", html:IC.check}), el("div",{},t) ])));
+
+  body.append(el("div",{class:"sect-h"},"Key points"));
+  o.keyPoints.forEach((t,i)=> body.append(el("div",{class:"bullet"},[ el("div",{class:"bnum"},String(i+1)), el("div",{},t) ])));
+
+  body.append(el("div",{class:"sect-h"},"Key terms"));
+  o.terms.forEach(([t,d])=> body.append(el("div",{class:"term"},[ el("b",{},t), el("div",{class:"muted", style:"font-size:14.5px;margin-top:2px"},d) ])));
+
+  body.append(el("div",{style:"height:16px"}));
+  body.append(genNote("This overview was generated by NVIDIA NIM from the chapter text. In the preview it's saved with the built-in chapter."));
+}
+
+/* -------- mind map (canvas, pan + pinch zoom) -------- */
+function TabMindmap(body, ch){
+  const wrap = el("div",{class:"canvas-wrap"});
+  const canvas = el("canvas");
+  wrap.append(canvas);
+  const hint = el("div",{class:"mm-hint"},[ el("span",{class:"chip"}, `${countNodes(ch.mindmap)} nodes · drag to pan · pinch to zoom · tap a node`) ]);
+  wrap.append(hint);
+  body.append(wrap);
+  body.append(el("div",{style:"height:12px"}));
+  body.append(el("button",{class:"btn btn-ghost btn-block", html:IC.refresh+" Regenerate map",
+    onclick:()=>toast("Regeneration runs on NVIDIA NIM in the connected app")}));
+  body.append(el("div",{style:"height:12px"}));
+  body.append(genNote("A mind map built by NVIDIA NIM from the chapter's structure. Drawn natively — you can pan and zoom it."));
+
+  requestAnimationFrame(()=> initMindmap(canvas, wrap, hint, ch.mindmap));
+}
+function countNodes(n){ return 1 + (n.children||[]).reduce((s,c)=>s+countNodes(c),0); }
+
+const PALETTE = ["#3B4CE0","#0E9E86","#E8873B","#8E44AD","#C0392B","#1F9D57","#00838F","#AD1457"];
+function initMindmap(canvas, wrap, hint, root){
+  const dpr = Math.min(window.devicePixelRatio||1, 2.5);
+  let W=0,H=0;
+  const cs = getComputedStyle(document.body);
+  function themeColors(){ const c=getComputedStyle(document.body); return {
+    ink:c.getPropertyValue("--ink").trim(), soft:c.getPropertyValue("--ink-soft").trim(),
+    surface:c.getPropertyValue("--surface").trim(), line:c.getPropertyValue("--line").trim() }; }
+  const ctx = canvas.getContext("2d");
+  let view = {x:0,y:0,s:1}, nodes=[];
+
+  function size(){ const r=wrap.getBoundingClientRect(); W=r.width; H=r.height;
+    canvas.width=W*dpr; canvas.height=H*dpr; ctx.setTransform(dpr,0,0,dpr,0,0); layout(); draw(); }
+  function layout(){
+    nodes=[]; const cx=W/2, cy=H/2;
+    nodes.push({node:root, x:cx, y:cy, depth:0, color:PALETTE[0]});
+    const br = root.children||[]; const R1=Math.min(W,H)*0.34+70;
+    br.forEach((b,i)=>{
+      const col=PALETTE[(i%(PALETTE.length-1))+1];
+      const ang = (2*Math.PI*i/br.length) - Math.PI/2;
+      const bx=cx+Math.cos(ang)*R1, by=cy+Math.sin(ang)*R1;
+      nodes.push({node:b, x:bx, y:by, depth:1, color:col, parent:0});
+      const bi=nodes.length-1;
+      const kids=b.children||[]; const spread=Math.PI/3.2, R2=120;
+      kids.forEach((k,j)=>{
+        const f = kids.length===1?0.5:j/(kids.length-1);
+        const ka = ang - spread/2 + spread*f;
+        nodes.push({node:k, x:bx+Math.cos(ka)*R2, y:by+Math.sin(ka)*R2, depth:2, color:col, parent:bi});
+      });
+    });
+  }
+  function draw(){
+    const t=themeColors();
+    ctx.clearRect(0,0,W,H);
+    ctx.save(); ctx.translate(view.x,view.y); ctx.scale(view.s,view.s);
+    // edges
+    nodes.forEach(n=>{ if(n.parent==null) return; const p=nodes[n.parent];
+      ctx.beginPath(); ctx.moveTo(p.x,p.y);
+      const mx=(p.x+n.x)/2; ctx.bezierCurveTo(mx,p.y,mx,n.y,n.x,n.y);
+      ctx.strokeStyle=n.color+"66"; ctx.lineWidth=n.depth===1?2.6:1.8; ctx.stroke();
+    });
+    // nodes
+    nodes.forEach(n=>{
+      const label=n.node.label;
+      ctx.font = `${n.depth===0?"600 16px":n.depth===1?"600 13.5px":"500 12.5px"} ${cs.getPropertyValue("--body")}`;
+      const w = Math.min(Math.max(ctx.measureText(label).width+26, 60), 210);
+      const h = n.depth===0?46:34, x=n.x-w/2, y=n.y-h/2, r=n.depth===0?16:12;
+      roundRect(ctx,x,y,w,h,r);
+      ctx.fillStyle = n.depth===0? n.color : mix(n.color, t.surface, 0.14);
+      ctx.fill(); ctx.lineWidth=n.depth===0?0:1.6; ctx.strokeStyle=n.color; if(n.depth) ctx.stroke();
+      ctx.fillStyle = n.depth===0? "#fff" : n.color;
+      ctx.textAlign="center"; ctx.textBaseline="middle";
+      ctx.fillText(fit(ctx,label,w-16), n.x, n.y);
+      if(n.node.note){ ctx.beginPath(); ctx.arc(x+w-9, y+9, 3.2, 0, 7); ctx.fillStyle=n.color; ctx.fill(); }
+      n._box={x,y,w,h};
+    });
+    ctx.restore();
+  }
+  function fit(ctx,txt,max){ if(ctx.measureText(txt).width<=max) return txt; let s=txt;
+    while(s.length>3 && ctx.measureText(s+"…").width>max) s=s.slice(0,-1); return s+"…"; }
+
+  // initial fit
+  size();
+  fitView();
+  function fitView(){ let minx=1e9,miny=1e9,maxx=-1e9,maxy=-1e9;
+    nodes.forEach(n=>{minx=Math.min(minx,n.x-110);maxx=Math.max(maxx,n.x+110);miny=Math.min(miny,n.y-30);maxy=Math.max(maxy,n.y+30);});
+    const bw=maxx-minx, bh=maxy-miny; const s=Math.min(W/bw, H/bh, 1)*0.92;
+    view.s=s; view.x=(W-bw*s)/2 - minx*s; view.y=(H-bh*s)/2 - miny*s; draw(); }
+
+  // interaction
+  let drag=null, pinch=null, moved=false;
+  const pts=new Map();
+  canvas.addEventListener("pointerdown",e=>{ canvas.setPointerCapture(e.pointerId); pts.set(e.pointerId,{x:e.clientX,y:e.clientY}); moved=false;
+    if(pts.size===1) drag={x:e.clientX,y:e.clientY};
+    if(pts.size===2){ drag=null; const a=[...pts.values()]; pinch={d:dist(a[0],a[1]), s:view.s, cx:(a[0].x+a[1].x)/2, cy:(a[0].y+a[1].y)/2, vx:view.x, vy:view.y}; }});
+  canvas.addEventListener("pointermove",e=>{ if(!pts.has(e.pointerId)) return; pts.set(e.pointerId,{x:e.clientX,y:e.clientY});
+    if(pinch && pts.size>=2){ const a=[...pts.values()]; const nd=dist(a[0],a[1]); const ns=Math.max(0.4,Math.min(3.2, pinch.s*nd/pinch.d));
+      const r=canvas.getBoundingClientRect(); const cx=pinch.cx-r.left, cy=pinch.cy-r.top;
+      view.s=ns; view.x=cx-(cx-pinch.vx)*(ns/pinch.s); view.y=cy-(cy-pinch.vy)*(ns/pinch.s); moved=true; draw(); return; }
+    if(drag){ const dx=e.clientX-drag.x, dy=e.clientY-drag.y; if(Math.abs(dx)+Math.abs(dy)>3) moved=true;
+      view.x+=dx; view.y+=dy; drag={x:e.clientX,y:e.clientY}; draw(); }});
+  function up(e){ pts.delete(e.pointerId); if(pts.size<2) pinch=null; if(pts.size===0){ if(drag&&!moved) tap(e); drag=null; } }
+  canvas.addEventListener("pointerup",up); canvas.addEventListener("pointercancel",up);
+  canvas.addEventListener("wheel",e=>{ e.preventDefault(); const r=canvas.getBoundingClientRect(); const cx=e.clientX-r.left, cy=e.clientY-r.top;
+    const ns=Math.max(0.4,Math.min(3.2, view.s*(e.deltaY<0?1.12:0.9))); view.x=cx-(cx-view.x)*(ns/view.s); view.y=cy-(cy-view.y)*(ns/view.s); view.s=ns; draw(); },{passive:false});
+  function tap(e){ const r=canvas.getBoundingClientRect(); const px=(e.clientX-r.left-view.x)/view.s, py=(e.clientY-r.top-view.y)/view.s;
+    const hit=[...nodes].reverse().find(n=>n._box && px>=n._box.x&&px<=n._box.x+n._box.w&&py>=n._box.y&&py<=n._box.y+n._box.h);
+    if(hit && hit.node.note) showNode(wrap, hit.node); }
+  const ro = new ResizeObserver(()=>{ size(); fitView(); }); ro.observe(wrap);
+  // redraw on theme change
+  window.matchMedia("(prefers-color-scheme: dark)").addEventListener?.("change",()=>draw());
+}
+function showNode(wrap, node){
+  wrap.querySelector(".node-pop")?.remove();
+  const pop = el("div",{class:"node-pop"},[
+    el("button",{class:"iconbtn", style:"position:absolute;top:10px;right:10px;width:32px;height:32px", html:IC.x, onclick:()=>pop.remove()}),
+    el("h3",{}, node.label),
+    el("p",{class:"muted", style:"font-size:14.5px"}, node.note),
+    (node.children&&node.children.length)? el("div",{style:"margin-top:10px"},[
+      el("div",{class:"eyebrow", style:"margin-bottom:6px"}, "Branches"),
+      el("div",{class:"row"}, node.children.map(c=>chip(c.label)))
+    ]) : null
+  ]);
+  wrap.append(pop);
+}
+
+/* -------- diagrams -------- */
+function TabDiagrams(body, ch){
+  ch.diagrams.forEach(d=> body.append(Diagram(d)));
+  body.append(genNote("Diagrams designed by NVIDIA NIM — the model picks the right shape (flow, cycle, comparison, hierarchy) and the app draws it as real, readable UI, not an image."));
+}
+function Diagram(d){
+  const card = el("div",{class:"card pad dg"});
+  card.append(el("div",{class:"row", style:"margin-bottom:4px"},[ el("span",{class:"dg-badge"}, d.type), ]));
+  card.append(el("h3",{style:"font-size:19px;margin-bottom:3px"}, d.title));
+  card.append(el("p",{class:"muted", style:"font-size:14px;margin-bottom:14px"}, d.caption));
+  const byId = Object.fromEntries(d.nodes.map(n=>[n[0],n]));
+  const node = n => el("div",{class:"dnode"},[ el("div",{class:"l"}, n[1]), n[2]? el("div",{class:"d"}, n[2]):null ]);
+  const arrow = () => el("div",{class:"darrow", html:IC.arrow});
+
+  if(d.type==="flow"){
+    d.nodes.forEach((n,i)=>{ card.append(node(n)); if(i<d.nodes.length-1) card.append(arrow()); });
+  } else if(d.type==="cycle"){
+    d.nodes.forEach((n,i)=>{ card.append(node(n)); card.append(arrow()); });
+    card.append(el("div",{class:"row", style:"justify-content:center;color:var(--teal);font-size:13px;font-weight:600"},[
+      el("span",{html:IC.loop, style:"width:16px;display:inline-flex"}), ` repeats back to “${d.nodes[0][1]}”` ]));
+  } else if(d.type==="comparison"){
+    const groups={}; d.nodes.forEach(n=>{ (groups[n[3]]=groups[n[3]]||[]).push(n); });
+    const sides=Object.keys(groups);
+    card.append(el("div",{class:"dcols"}, sides.map((s,si)=> el("div",{},[
+      el("div",{style:`text-align:center;font-weight:700;margin-bottom:8px;color:${si===0?"var(--brand)":"var(--teal)"}`}, s),
+      ...groups[s].map(n=> el("div",{class:"dnode", style:`margin-bottom:8px;${si===0?"":"border-color:color-mix(in srgb,var(--teal) 40%,var(--line));background:color-mix(in srgb,var(--teal) 8%,var(--surface))"}`},[ el("div",{class:"l", style:"font-size:14.5px"}, n[1]) ]))
+    ]))));
+  } else if(d.type==="hierarchy"){
+    const root=d.nodes.find(n=>!d.edges.some(e=>e[1]===n[0]))||d.nodes[0];
+    card.append(node(root));
+    const kids=d.edges.filter(e=>e[0]===root[0]).map(e=>byId[e[1]]);
+    card.append(el("div",{style:"margin-top:10px;display:flex;flex-direction:column;gap:8px"}, kids.map(k=>
+      el("div",{style:"display:flex;gap:8px;align-items:stretch"},[
+        el("div",{style:"width:16px;flex:0 0 auto;border-left:2px solid color-mix(in srgb,var(--brand) 40%,transparent);border-bottom:2px solid color-mix(in srgb,var(--brand) 40%,transparent);border-bottom-left-radius:8px;margin:0 0 14px 6px"}),
+        el("div",{style:"flex:1"}, node(k))
+      ]))));
+  }
+  return card;
+}
+
+/* -------- tutor -------- */
+function TabTutor(body, ch){
+  if(!chatState.length){
+    body.append(el("div",{class:"empty"},[
+      el("div",{class:"ic", html:IC.chat}),
+      el("h3",{style:"font-size:20px"}, `Ask about “${ch.title}”`),
+      el("p",{class:"muted", style:"font-size:14.5px;margin-top:6px"}, "The tutor answers only from this chapter and shows the pages each answer comes from."),
+      el("div",{class:"suggest"}, ch.tutor.map(t=> el("button",{onclick:()=>askTutor(ch,t.q)}, t.q)))
+    ]));
+  } else {
+    const chat = el("div",{class:"chat"});
+    chatState.forEach(m=>{
+      if(m.role==="u") chat.append(el("div",{class:"bubble u"}, m.text));
+      else chat.append(el("div",{class:"bubble a"},[ el("div",{html:m.text.replace(/\n/g,"<br>")}),
+        m.pages? el("div",{class:"cites"}, m.pages.map(p=>chip("p."+p))):null ]));
+    });
+    // remaining suggestions
+    const asked = new Set(chatState.filter(m=>m.role==="u").map(m=>m.text));
+    const left = ch.tutor.filter(t=>!asked.has(t.q));
+    if(left.length) chat.append(el("div",{class:"suggest"}, left.slice(0,2).map(t=> el("button",{onclick:()=>askTutor(ch,t.q)}, t.q))));
+    body.append(chat);
+  }
+  const input = el("input",{placeholder:"Ask about this chapter…", onkeydown:e=>{ if(e.key==="Enter") fire(); }});
+  const btn = el("button",{class:"send", html:IC.send, onclick:fire});
+  function fire(){ const v=input.value.trim(); if(v) askTutor(ch, v, true); }
+  body.append(el("div",{class:"composer"},[ input, btn ]));
+}
+let chatState = [];
+function askTutor(ch, q, freeform){
+  chatState.push({role:"u", text:q});
+  const known = ch.tutor.find(t=>t.q===q);
+  if(known) chatState.push({role:"a", text:known.a, pages:known.pages});
+  else chatState.push({role:"a",
+    text:"Good question. In this preview the tutor answers a set of built-in questions about the sample chapter — try one of the suggested prompts below.\n\nIn the connected app your question goes to an NVIDIA NIM model with the most relevant pages of your own chapter attached, and the answer streams back with those page numbers cited.",
+    pages:null});
+  go("chapter",{tab:"tutor"});
+}
+
+/* -------- tests -------- */
+let testCfg = {len:"standard", diff:"moderate"};
+const LENS = {quick:["Quick · 5",5], standard:["Standard · 10",10], thorough:["Thorough · 15",15]};
+function TabTests(body, ch){
+  const attempts = DB.attempts[ch.quiz.id]||[];
+  const cfg = el("div",{class:"card pad"});
+  cfg.append(el("h3",{style:"font-size:20px;margin-bottom:2px"}, "New mock test"));
+  cfg.append(el("p",{class:"muted", style:"font-size:13.5px;margin-bottom:14px"}, "The built-in test has 10 questions from this chapter — MCQ, true/false and short answer."));
+
+  cfg.append(el("div",{class:"eyebrow", style:"margin-bottom:7px"}, "Length"));
+  const lenseg = el("div",{class:"seg"}, Object.entries(LENS).map(([k,v])=>
+    el("button",{"aria-pressed":String(testCfg.len===k), onclick:()=>{testCfg.len=k; go("chapter",{tab:"tests"});}}, v[0])));
+  cfg.append(lenseg);
+  cfg.append(el("div",{class:"eyebrow", style:"margin:14px 0 7px"}, "Difficulty"));
+  const dseg = el("div",{class:"seg"}, ["easy","moderate","challenging"].map(k=>
+    el("button",{"aria-pressed":String(testCfg.diff===k), onclick:()=>{testCfg.diff=k; go("chapter",{tab:"tests"});}}, k[0].toUpperCase()+k.slice(1))));
+  cfg.append(dseg);
+
+  const weak = weakTopics(attempts);
+  if(weak.length){ cfg.append(el("div",{style:"height:12px"}));
+    cfg.append(el("div",{class:"banner", style:"background:var(--brand-soft);border-color:transparent"},[
+      el("span",{html:IC.spark, style:"color:var(--brand)"}),
+      el("div",{},[ el("b",{},"Focus available: "), `weakest last time — ${weak.join(", ")}. The connected app weights a new test toward these.` ]) ]));
+  }
+  cfg.append(el("div",{style:"height:16px"}));
+  cfg.append(el("button",{class:"btn btn-primary btn-block", html:IC.quiz+" Generate &amp; start test", onclick:()=>startQuiz(ch)}));
+  body.append(cfg);
+
+  if(attempts.length){
+    body.append(el("div",{class:"sect-h"}, "Your attempts"));
+    attempts.slice().reverse().forEach(a=>{
+      body.append(el("button",{class:"attempt", onclick:()=>go("result",{attemptId:a.id})},[
+        el("span",{class:"scorepill", style:scoreStyle(a.percent)}, a.percent+"%"),
+        el("div",{style:"flex:1"},[
+          el("div",{style:"font-weight:600;font-size:14.5px"}, "Mock test"),
+          el("div",{class:"cc-meta"}, `${a.score}/${a.max} marks · ${new Date(a.at).toLocaleDateString(undefined,{month:"short",day:"numeric"})}`)
+        ]),
+        el("span",{class:"faint", html:IC.back, style:"transform:rotate(180deg);width:18px;display:inline-flex"})
+      ]));
+    });
+  }
+  body.append(el("div",{style:"height:14px"}));
+  body.append(genNote("Mock tests are written by NVIDIA NIM from the chapter. MCQ and true/false are marked instantly on your device; short answers are graded by the model."));
+}
+function weakTopics(attempts){ if(!attempts.length) return [];
+  const last=attempts[attempts.length-1]; return Object.entries(last.topics||{}).filter(([,v])=>v<0.6).map(([k])=>k); }
+
+/* ================= QUIZ TAKER ================= */
+let quizRun = null;
+function startQuiz(ch){
+  const n = LENS[testCfg.len][1];
+  let qs = ch.quiz.questions.slice();
+  // keep a representative mix, capped at requested length
+  if(n < qs.length){ const short=qs.filter(q=>q.type==="short").slice(0, n>=8?2:n>=5?1:0);
+    const obj=qs.filter(q=>q.type!=="short").slice(0, n-short.length); qs=[...obj,...short]; }
+  quizRun = { ch, quiz:ch.quiz, qs, i:0, ans:qs.map(()=>({sel:-1,text:"",flag:false})), startedAt:Date.now() };
+  go("quiz");
+}
+function Quiz(){
+  const r = quizRun; if(!r) { go("chapter",{tab:"tests"}); return el("div"); }
+  const q = r.qs[r.i], a = r.ans[r.i], total=r.qs.length;
+  const wrap = el("div",{class:"screen"});
+
+  wrap.append(el("div",{class:"subbar"},[
+    el("div",{class:"subbar-top"},[
+      el("button",{class:"iconbtn back", html:IC.x, "aria-label":"Exit", onclick:()=>confirmExit()}),
+      el("div",{style:"flex:1"},[
+        el("h2",{style:"font-size:16px"}, `Question ${r.i+1} of ${total}`),
+        el("div",{class:"cc-meta"}, `${r.ans.filter(x=>x.sel>=0||x.text.trim()).length}/${total} answered`)
+      ]),
+      el("button",{class:"iconbtn","aria-label":"Flag", style:a.flag?"color:var(--amber);border-color:var(--amber)":"", html:IC.flag,
+        onclick:()=>{a.flag=!a.flag; go("quiz");}})
+    ]),
+    el("div",{class:"qbar"},[ el("i",{style:`width:${(r.i+1)/total*100}%`}) ])
+  ]));
+
+  const body = el("div",{class:"wrap"});
+  body.append(el("div",{class:"row", style:"margin-bottom:14px"},[
+    chip(qType(q.type),"brand"), q.topic?chip(q.topic):null, chip(q.marks+(q.marks>1?" marks":" mark"))
+  ]));
+  body.append(el("h2",{style:"font-size:23px;line-height:1.3;margin-bottom:20px"}, q.stem));
+
+  if(q.type==="short"){
+    const ta = el("textarea",{class:"short", placeholder:"Write your answer in 2–4 sentences…",
+      oninput:e=>a.text=e.target.value}); ta.value=a.text; body.append(ta);
+  } else {
+    q.options.forEach((opt,idx)=>{
+      body.append(el("button",{class:"opt","aria-pressed":String(a.sel===idx), onclick:()=>{a.sel=idx; go("quiz");}},[
+        el("span",{class:"radio"}), el("span",{}, opt) ]));
+    });
+  }
+  wrap.append(body);
+
+  const nav = el("div",{class:"qnav"});
+  nav.append(el("button",{class:"btn btn-ghost", style:"flex:0 0 auto", html:IC.back+" Back",
+    onclick:()=>{ if(r.i>0){r.i--; go("quiz");} }, disabled:r.i===0?"":null}));
+  if(r.i<total-1) nav.append(el("button",{class:"btn btn-primary", style:"flex:1", html:"Next", onclick:()=>{r.i++; go("quiz");}}));
+  else nav.append(el("button",{class:"btn btn-primary", style:"flex:1", html:"Review &amp; submit", onclick:()=>reviewSheet()}));
+  wrap.append(nav);
+  return wrap;
+}
+function qType(t){ return t==="mcq"?"Multiple choice": t==="true_false"?"True / false":"Short answer"; }
+function confirmExit(){
+  const done = quizRun.ans.some(a=>a.sel>=0||a.text.trim());
+  if(!done){ go("chapter",{tab:"tests"}); return; }
+  sheet([ el("h3",{style:"font-size:20px"},"Leave the test?"),
+    el("p",{class:"muted", style:"margin:8px 0 18px"}, "Your answers won't be saved. You can start the test again later."),
+    el("button",{class:"btn btn-primary btn-block", html:"Leave test", onclick:()=>{closeSheet(); go("chapter",{tab:"tests"});}}),
+    el("button",{class:"btn btn-ghost btn-block", style:"margin-top:8px", html:"Keep going", onclick:closeSheet}) ]);
+}
+function reviewSheet(){
+  const r=quizRun; const blank=r.ans.filter(a=>a.sel<0&&!a.text.trim()).length;
+  sheet([
+    el("h3",{style:"font-size:21px"}, "Review & submit"),
+    el("p",{style:`margin:4px 0 14px;font-weight:600;color:${blank?"var(--bad)":"var(--good)"}`},
+      blank? `${blank} question${blank>1?"s":""} still blank` : "All questions answered"),
+    ...r.qs.map((q,i)=>{ const a=r.ans[i]; const done=a.sel>=0||a.text.trim();
+      return el("button",{class:"attempt", style:"margin-top:6px", onclick:()=>{closeSheet(); r.i=i; go("quiz");}},[
+        el("span",{class:"mono", style:"font-weight:600;width:22px"}, String(i+1)),
+        el("span",{style:"flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14px"}, q.stem),
+        a.flag? el("span",{html:IC.flag, style:"color:var(--amber);width:15px;display:inline-flex"}):null,
+        chip(done?"Answered":"Blank", done?"teal":"")
+      ]); }),
+    el("button",{class:"btn btn-primary btn-block", style:"margin-top:18px", html:"Submit for grading", onclick:()=>{closeSheet(); grade();}})
+  ]);
+}
+function grade(){
+  const r=quizRun; const graded=[]; const topicTot={}, topicGot={};
+  r.qs.forEach((q,i)=>{ const a=r.ans[i]; let score=0, correct=false, fb="", missed=[];
+    if(q.type==="short"){
+      const txt=(a.text||"").toLowerCase();
+      const hit=q.keywords.filter(k=>txt.includes(k));
+      const ratio = Math.min(1, hit.length/Math.min(3,Math.max(2,Math.ceil(q.keywords.length*0.35))));
+      score = Math.round(q.marks*ratio*10)/10; correct = ratio>=0.85;
+      fb = a.text.trim()? (correct? "Strong answer — you covered the key ideas." : ratio>0? "Partly there. You touched some points but missed others.":"This doesn't yet show the ideas the chapter asks for.")
+                        : "Left blank.";
+      if(!correct){ missed=[q.model]; }
+    } else {
+      correct = a.sel===q.correct; score = correct? q.marks:0;
+      fb = correct? "Correct." : (a.sel<0? "Not answered. "+q.explain : q.explain);
+    }
+    graded.push({q, a, score, correct, fb, missed});
+    const t=q.topic||"General"; topicTot[t]=(topicTot[t]||0)+q.marks; topicGot[t]=(topicGot[t]||0)+score;
+  });
+  const score=graded.reduce((s,g)=>s+g.score,0), max=r.qs.reduce((s,q)=>s+q.marks,0);
+  const percent=Math.round(score/max*100);
+  const topics={}; Object.keys(topicTot).forEach(t=> topics[t]=topicGot[t]/topicTot[t]);
+  const attempt={ id:"a"+Date.now(), at:Date.now(), quizId:r.quiz.id, percent, score:trim(score), max,
+    graded:graded.map(g=>({stem:g.q.stem, type:g.q.type, options:g.q.options||null, correct:g.q.correct, sel:g.a.sel,
+      text:g.a.text, marks:g.q.marks, got:g.score, right:g.correct, fb:g.fb, explain:g.q.explain||"", missed:g.missed})),
+    topics, advice:advice(percent, topics) };
+  (DB.attempts[r.quiz.id]=DB.attempts[r.quiz.id]||[]).push(attempt); save();
+  go("result",{attemptId:attempt.id});
+}
+function advice(percent, topics){
+  const weak=Object.entries(topics).filter(([,v])=>v<0.6).map(([k])=>k);
+  if(percent>=85) return "Excellent — you've got a firm grip on this chapter. Do a quick pass over any question you flagged, then move on with confidence.";
+  if(!weak.length) return "Solid work. Your marks are spread evenly, so a light review of the whole chapter will lock it in.";
+  return `Focus your next session on ${weak.join(" and ")}. Re-read those sections, then redo the mind map from memory and take another test to check the ideas have stuck.`;
+}
+
+/* ================= RESULT ================= */
+function Result(){
+  const list = Object.values(DB.attempts).flat();
+  const a = list.find(x=>x.id===route.attemptId);
+  if(!a){ go("chapter",{tab:"tests"}); return el("div"); }
+  const wrap = el("div",{class:"screen"});
+  wrap.append(el("div",{class:"subbar"},[ el("div",{class:"subbar-top"},[
+    el("button",{class:"iconbtn back", html:IC.back, onclick:()=>go("chapter",{tab:"tests"})}),
+    el("h2",{}, "Your result") ]) ]));
+  const body = el("div",{class:"wrap"});
+
+  // score ring
+  const col = scoreColor(a.percent);
+  const ring = el("div",{class:"ring"});
+  const C=2*Math.PI*62;
+  ring.innerHTML = `<svg width="150" height="150"><circle cx="75" cy="75" r="62" fill="none" style="stroke:var(--surface-2)" stroke-width="15"/>
+    <circle cx="75" cy="75" r="62" fill="none" stroke-width="15" stroke-linecap="round"
+      stroke-dasharray="${C}" stroke-dashoffset="${C}" style="stroke:${col};transition:stroke-dashoffset 1s cubic-bezier(.2,.7,.2,1)"/></svg>
+    <div class="pct">${a.percent}%</div>`;
+  body.append(el("div",{class:"card pad", style:"text-align:center"},[
+    el("div",{class:"ring-wrap"}, ring),
+    el("h2",{style:`font-size:24px;color:${col};margin-top:8px`}, verdict(a.percent)),
+    el("p",{class:"muted mono", style:"font-size:13px;margin-top:2px"}, `${a.score} / ${a.max} marks`)
+  ]));
+  requestAnimationFrame(()=>{ const c=ring.querySelectorAll("circle")[1]; if(c) c.style.strokeDashoffset=String(C*(1-a.percent/100)); });
+
+  // topic breakdown
+  const topics=Object.entries(a.topics).sort((x,y)=>x[1]-y[1]);
+  if(topics.length){
+    const tc=el("div",{class:"card pad", style:"margin-top:14px"});
+    tc.append(el("h3",{style:"font-size:18px;margin-bottom:10px"}, "How you did by topic"));
+    topics.forEach(([t,v])=>{ const p=Math.round(v*100);
+      tc.append(el("div",{class:"topic-row"},[
+        el("span",{class:"nm"}, t),
+        el("span",{class:"topic-bar"},[ el("i",{style:`width:${p}%;background:${scoreColor(p)}`}) ]),
+        el("span",{class:"mono", style:"width:38px;text-align:right;font-size:13px;font-weight:600"}, p+"%")
+      ])); });
+    body.append(tc);
+  }
+
+  // advice
+  body.append(el("div",{class:"advice", style:"margin-top:14px"},[
+    el("span",{html:IC.bulb}),
+    el("div",{},[ el("div",{style:"font-weight:700;color:var(--teal);margin-bottom:2px"}, "What to study next"),
+      el("p",{style:"font-size:14.5px"}, a.advice) ])
+  ]));
+  body.append(genNote("Study advice and short-answer grading come from NVIDIA NIM in the connected app; this preview grades short answers with a simple on-device keyword check."));
+
+  // review
+  body.append(el("div",{class:"sect-h"}, "Question review"));
+  a.graded.forEach(g=> body.append(ReviewCard(g)));
+
+  body.append(el("div",{style:"height:16px"}));
+  body.append(el("button",{class:"btn btn-primary btn-block", html:"Back to chapter", onclick:()=>go("chapter",{tab:"tests"})}));
+  wrap.append(body);
+  return wrap;
+}
+function ReviewCard(g){
+  const partial = !g.right && g.got>0;
+  const col = g.right?"var(--good)": partial?"var(--warn)":"var(--bad)";
+  const bg = g.right?"var(--good-soft)": partial?"var(--warn-soft)":"var(--bad-soft)";
+  const ic = g.right?IC.check: partial?IC.dot:IC.x;
+  const card = el("div",{class:"review"});
+  card.append(el("div",{class:"head"},[
+    el("span",{class:"stat-ic", style:`background:${col}`, html:ic}),
+    el("div",{style:"flex:1"}, el("div",{style:"font-weight:600"}, g.stem)),
+    el("span",{class:"mono", style:`font-weight:600;color:${col}`}, `${trim(g.got)}/${g.marks}`)
+  ]));
+  const inner = el("div",{style:"margin-top:10px"});
+  if(g.options){
+    g.options.forEach((opt,i)=>{ if(i===g.correct||i===g.sel){
+      const right=i===g.correct;
+      inner.append(el("div",{class:"ans"},[
+        chip(right?"Correct":"Your answer", right?"teal":""), el("span",{}, opt) ]));
+    }});
+  } else {
+    inner.append(el("div",{class:"eyebrow"},"Your answer"));
+    inner.append(el("p",{style:"font-size:14.5px;margin-bottom:8px"}, g.text.trim()||"(left blank)"));
+    inner.append(el("div",{class:"eyebrow"},"Model answer"));
+    inner.append(el("p",{style:"font-size:14.5px"}, g.missed[0]||""));
+  }
+  inner.append(el("div",{class:"fb", style:`background:${bg};color:var(--ink)`}, g.fb));
+  if(g.explain && g.options) inner.append(el("p",{class:"faint", style:"font-size:13px;margin-top:8px"}, g.explain));
+  card.append(inner);
+  return card;
+}
+
+/* ---------- settings sheet ---------- */
+function openSettings(){
+  sheet([
+    el("h3",{style:"font-size:21px"}, "Settings"),
+    el("p",{class:"note", style:"margin:6px 0 16px"}, "Study with AI uses an NVIDIA NIM model as its intelligence layer. This web preview runs the study experience offline on a built-in chapter, so no key is needed here."),
+    el("label",{class:"fl"}, "NVIDIA NIM API key"),
+    el("input",{class:"field", type:"password", placeholder:"nvapi-… (used in the connected app)", value:"",
+      oninput:()=>{}}),
+    el("div",{class:"note", style:"margin-top:6px"}, "In the full app the key is stored only on your device and requests go straight to integrate.api.nvidia.com."),
+    el("label",{class:"fl", style:"display:block;margin-top:14px"}, "Chat model"),
+    el("input",{class:"field", value:"meta/llama-3.3-70b-instruct", readonly:"true"}),
+    el("label",{class:"fl", style:"display:block;margin-top:14px"}, "Theme"),
+    el("div",{class:"seg", style:"margin-top:6px"}, [["system","Auto"],["light","Light"],["dark","Dark"]].map(([k,l])=>
+      el("button",{"aria-pressed":String((localStorage.getItem("theme")||"system")===k), onclick:()=>{setTheme(k); closeSheet(); openSettings();}}, l))),
+    el("button",{class:"btn btn-ghost btn-block", style:"margin-top:20px", html:"Close", onclick:closeSheet})
+  ]);
+}
+function setTheme(k){ localStorage.setItem("theme",k); if(k==="system") document.documentElement.removeAttribute("data-theme"); else document.documentElement.setAttribute("data-theme",k); }
+
+/* ---------- shared bits ---------- */
+function chip(text, kind){ return el("span",{class:"chip"+(kind?" "+kind:"")}, text); }
+function genNote(text){ return el("div",{class:"row", style:"gap:8px;align-items:flex-start;margin-top:6px;padding:12px 14px;border-radius:12px;background:var(--surface-2);border:1px solid var(--line)"},[
+  el("span",{class:"chip brand", html:IC.spark, style:"padding:4px 7px"}),
+  el("p",{class:"faint", style:"font-size:12.5px;line-height:1.5"}, text) ]); }
+function scoreColor(p){ return p>=80?"var(--good)":p>=50?"var(--warn)":"var(--bad)"; }
+function scoreStyle(p){ return p>=80?"background:var(--good-soft);color:var(--good)":p>=50?"background:var(--warn-soft);color:var(--warn)":"background:var(--bad-soft);color:var(--bad)"; }
+function verdict(p){ return p>=90?"Outstanding":p>=80?"Strong grasp":p>=65?"Good progress":p>=50?"Getting there":"Keep studying"; }
+function trim(v){ return Number.isInteger(v)? String(v) : v.toFixed(1); }
+
+/* sheet/modal */
+let sheetNode=null;
+function sheet(children){ closeSheet();
+  sheetNode = el("div",{class:"scrim", onclick:e=>{ if(e.target===sheetNode) closeSheet(); }},[
+    el("div",{class:"sheet"},[ el("div",{class:"grab"}), ...children ]) ]);
+  document.body.append(sheetNode);
+}
+function closeSheet(){ sheetNode?.remove(); sheetNode=null; }
+
+/* toast */
+function toast(msg){ const t=el("div",{class:"toast"}, msg); document.body.append(t); setTimeout(()=>t.remove(),2200); }
+
+/* canvas utils */
+function roundRect(ctx,x,y,w,h,r){ ctx.beginPath(); ctx.moveTo(x+r,y); ctx.arcTo(x+w,y,x+w,y+h,r); ctx.arcTo(x+w,y+h,x,y+h,r); ctx.arcTo(x,y+h,x,y,r); ctx.arcTo(x,y,x+w,y,r); ctx.closePath(); }
+function dist(a,b){ return Math.hypot(a.x-b.x,a.y-b.y); }
+function mix(hex, other, t){ // hex over a css color name → approximate by blending toward white/black not needed; return translucent hex
+  const h=hex.replace("#",""); const n=parseInt(h,16); const r=(n>>16)&255,g=(n>>8)&255,b=n&255;
+  const a=Math.round(t*255).toString(16).padStart(2,"0"); return `rgba(${r},${g},${b},${t})`; }
+
+/* ---------- boot ---------- */
+(function(){ const th=localStorage.getItem("theme"); if(th&&th!=="system") document.documentElement.setAttribute("data-theme",th); })();
+render();
+</script>
